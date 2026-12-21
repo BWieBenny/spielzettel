@@ -1,0 +1,141 @@
+'use strict';
+// Live: Erfassungsbildschirm und Auswertung
+async function liveStart() {
+  await appStart('#/live');
+  const e = SZ.Daten.neueMannschaft({ name: 'TSV Eigene', eigene: true });
+  const tw1 = SZ.Daten.neuerSpieler({ nummer: 1, name: 'Benny', torhueter: true }), tw2 = SZ.Daten.neuerSpieler({ nummer: 12, name: 'Jonas', torhueter: true });
+  const f5 = SZ.Daten.neuerSpieler({ nummer: 5, name: 'Lukas' }), f9 = SZ.Daten.neuerSpieler({ nummer: 9, name: 'Tim' }), f22 = SZ.Daten.neuerSpieler({ nummer: 22, name: 'Nicht dabei' });
+  e.spieler.push(tw1, tw2, f5, f9, f22);
+  await SZ.DB.speichereMannschaft(e);
+  const s = SZ.Daten.neuesSpiel({ art: 'live', datum: '2026-12-05', heimId: e.id, heimName: e.name, gastName: 'HSG Gast' });
+  s.kader = [tw1.id, tw2.id, f5.id, f9.id];
+  s.ereignisse = [SZ.Daten.neuesLiveEreignis({ art: 'wechsel', spielerId: tw1.id, halbzeit: 1, minute: 0, sekunde: 0 })];
+  await SZ.DB.speichereSpiel(s);
+  SZ.UI.gehe('#/live/' + s.id); await sleep(120);
+  return { e, tw1, tw2, f5, f9, s };
+}
+const kachel = nr => $$('.spieler-raster .kachel').find(k => k.dataset.nummer === String(nr));
+async function ereignisse(s) { return (await SZ.DB.holeSpiel(s.id)).ereignisse; }
+
+test('Live: Spielerkachel → Tor erhöht Spielstand und Zähler', async () => {
+  const { s } = await liveStart();
+  eq($$('.spieler-raster .kachel').length, 2, 'nur Feldspieler des Kaders');
+  klick(kachel(9)); await sleep(40);
+  ok($('.aktionsleiste'), 'Aktionsleiste offen'); ok($('.aktionsleiste').textContent.includes('Tim'));
+  klick(knopf('Tor', $('.aktionsleiste'))); await sleep(80);
+  ok($('.spielstand').textContent.includes('1:0'), $('.spielstand').textContent);
+  ok(kachel(9).textContent.includes('1/1'), kachel(9).textContent);
+  const ev = await ereignisse(s); eq(ev.length, 2); eq(ev[1].art, 'wurf'); eq(ev[1].ergebnis, 'tor');
+});
+
+test('Live: Wurf dann Positionschip setzt position; Chips verschwinden nach 3 s', async () => {
+  const { s } = await liveStart();
+  klick(kachel(5)); await sleep(40);
+  klick(knopf('gehalten', $('.aktionsleiste'))); await sleep(60);
+  ok($('.positionschips'), 'Chips sichtbar');
+  klick($$('.positionschips .chip').find(c => c.textContent.trim() === 'Außen')); await sleep(80);
+  eq((await ereignisse(s))[1].position, 'aussen');
+  await until(() => !$('.positionschips'), 4000, 'Chips weg');
+});
+
+test('Live: Parade dann Positionschip setzt position', async () => {
+  const { s, tw1 } = await liveStart();
+  klick(knopf('Parade')); await sleep(60);
+  klick($$('.positionschips .chip').find(c => c.textContent.trim() === '7 m')); await sleep(80);
+  const ev = await ereignisse(s); eq(ev[1].art, 'parade'); eq(ev[1].spielerId, tw1.id); eq(ev[1].position, '7m');
+});
+
+test('Live: Gegentor erhöht Gegnerstand', async () => {
+  await liveStart();
+  klick(knopf('Gegentor')); await sleep(80);
+  ok($('.spielstand').textContent.includes('0:1'), $('.spielstand').textContent);
+});
+
+test('Live: Torwartwechsel', async () => {
+  const { s, tw2 } = await liveStart();
+  klick(knopf('Wechsel'));
+  await dialogWahl('Jonas');
+  await sleep(60);
+  ok($('.torhueter-block').textContent.includes('Jonas'));
+  klick(knopf('Parade')); await sleep(80);
+  const ev = await ereignisse(s); eq(ev[ev.length - 1].spielerId, tw2.id);
+});
+
+test('Live: Fehler, 2 min, gelb, rot zählen auf der Kachel', async () => {
+  const { s } = await liveStart();
+  for (const t of ['Fehler', '2 min', 'gelb']) { klick(kachel(5)); await sleep(30); klick(knopf(t, $('.aktionsleiste'))); await sleep(60); }
+  const k = kachel(5); ok(k.textContent.includes('F 1'), k.textContent); ok(k.textContent.includes('2′'), k.textContent);
+  const ev = await ereignisse(s); deep(ev.slice(1).map(e => e.art), ['fehler', 'zeitstrafe', 'gelb']);
+});
+
+test('Live: Rückgängig entfernt letztes Ereignis aus DB und stellt Stand zurück', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Gegentor')); await sleep(80);
+  klick(knopf('Rückgängig')); await sleep(80);
+  eq((await ereignisse(s)).length, 1); ok($('.spielstand').textContent.includes('0:0'));
+});
+
+test('Live: Uhr Start/Pause und Halbzeit', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Start')); await sleep(1200);
+  ok(/00:0[1-9]/.test($('.uhr').textContent), $('.uhr').textContent);
+  klick(knopf('Pause')); await sleep(60);
+  ok((await SZ.DB.holeSpiel(s.id)).uhr.laeuft === false);
+  klick(knopf('2. Halbzeit'));
+  await dialogWahl('Ja');
+  await sleep(80);
+  ok($('.halbzeit-anzeige').textContent.includes('2.'), $('.halbzeit-anzeige').textContent);
+  const ev = await ereignisse(s); eq(ev[ev.length - 1].art, 'halbzeit');
+});
+
+test('Live: Ereignisliste zeigt Einträge, Löschen entfernt', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Gegentor')); await sleep(80);
+  klick(knopf('Ereignisse')); await sleep(80);
+  const z = $$('.ereignisliste .ereignis-zeile'); ok(z.length >= 1, 'Zeilen');
+  klick(z[0].querySelector('.loeschen'));
+  await dialogWahl('Löschen');
+  await sleep(80);
+  eq((await ereignisse(s)).length, 1);
+});
+
+test('Live: Auswertung zeigt Torhüterquote und Verlauf', async () => {
+  const { s, f9 } = await liveStart();
+  klick(knopf('Parade')); await sleep(60); klick(knopf('Parade')); await sleep(60); klick(knopf('Gegentor')); await sleep(60);
+  klick(kachel(9)); await sleep(30); klick(knopf('Tor', $('.aktionsleiste'))); await sleep(80);
+  klick(knopf('Fertig')); await until(() => location.hash.endsWith('/auswertung'), 1000, 'Auswertung');
+  await sleep(100);
+  const t = $('.auswertung-torhueter'); ok(t && t.textContent.includes('Benny') && t.textContent.includes('67 %'), t && t.textContent);
+  const f = $('.auswertung-spieler'); ok(f && f.textContent.includes('Tim') && f.textContent.includes('100 %'), f && f.textContent);
+  ok($('.auswertung svg.verlauf'), 'Verlauf');
+  ok($('.auswertung').textContent.includes('1:1'), 'Endstand');
+});
+
+test('Live: neuesSpiel legt Spiel an, Kader ankreuzen, Torhüter wählen', async () => {
+  await appStart('#/live');
+  const e = SZ.Daten.neueMannschaft({ name: 'TSV Eigene', eigene: true });
+  e.spieler.push(SZ.Daten.neuerSpieler({ nummer: 1, name: 'Benny', torhueter: true }), SZ.Daten.neuerSpieler({ nummer: 5, name: 'Lukas' }), SZ.Daten.neuerSpieler({ nummer: 9, name: 'Tim' }));
+  await SZ.DB.speichereMannschaft(e);
+  SZ.UI.neu(); await sleep(80);
+  klick(knopf('Neues Spiel'));
+  await formAusfuellen({ gegner: 'HSG Gast', datum: '2026-12-05' }, 'Weiter');
+  await until(() => $('.kaderwahl'), 1000, 'Kaderwahl');
+  klick($$('.kaderwahl .kachel').find(k => k.dataset.nummer === '9')); await sleep(30); // Tim abwählen
+  klick(knopf('Spiel starten'));
+  await until(() => /^#\/live\/[^/]+$/.test(location.hash), 1500, 'Erfassung');
+  const sp = (await SZ.DB.alleSpiele())[0];
+  eq(sp.art, 'live'); eq(sp.gastName, 'HSG Gast'); eq(sp.kader.length, 2); eq(sp.ereignisse[0].art, 'wechsel');
+});
+
+test('Live: ohne eigene Mannschaft Hinweis statt Formular', async () => {
+  await appStart('#/live');
+  klick(knopf('Neues Spiel')); await sleep(80);
+  ok($('.toast') || $('.dialog'), 'Hinweis'); eq((await SZ.DB.alleSpiele()).length, 0);
+});
+
+test('Live: Übersicht listet Live-Spiele mit Stand', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Gegentor')); await sleep(60);
+  SZ.UI.gehe('#/live'); await sleep(100);
+  const z = $$('.live-zeile'); eq(z.length, 1); ok(z[0].textContent.includes('0:1'), z[0].textContent);
+});

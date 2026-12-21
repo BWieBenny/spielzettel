@@ -67,10 +67,12 @@ SZ.Druck = (() => {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
       const img = new Image();
       img.onload = () => {
-        const skala = breite / w;
-        const c = document.createElement('canvas'); c.width = Math.round(w * skala); c.height = Math.round(h * skala);
-        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(skala, skala); ctx.drawImage(img, 0, 0);
-        c.toBlob(b => b ? resolve(b) : reject(new Error('Bild konnte nicht erzeugt werden')), 'image/png');
+        try {
+          const skala = breite / w;
+          const c = document.createElement('canvas'); c.width = Math.round(w * skala); c.height = Math.round(h * skala);
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(skala, skala); ctx.drawImage(img, 0, 0);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Bild konnte nicht erzeugt werden')), 'image/png');
+        } catch (e) { reject(new Error('Bild konnte nicht erzeugt werden (' + (e && e.name || e) + ')')); }
       };
       img.onerror = () => reject(new Error('Bild konnte nicht gezeichnet werden'));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -95,14 +97,23 @@ SZ.Druck = (() => {
       el('button', { class: 'knopf still', on: { click: () => SZ.UI.gehe('#/gegner/' + g.id) } }, 'Zurück'),
       el('button', { class: 'knopf', on: { click: () => window.print() } }, 'Drucken / Als PDF'),
       el('button', { class: 'knopf gelb', on: { click: async () => {
+        // Zweistufig: erst alle Bilder erzeugen (dauert), dann teilt ein eigener Tipp – iOS verlangt die Nutzeraktion direkt vor navigator.share.
         toast('Bilder werden erzeugt …');
+        let files;
         try {
-          const files = [];
+          files = [];
           let i = 1;
           for (const s of seiten.querySelectorAll('.druck-seite')) { const b = await alsBild(s, { breite: 1080 }); files.push(new File([b], 'Spickzettel-' + g.name.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '-' + (i++) + '.png', { type: 'image/png' })); }
-          const r = await SZ.Mehr.teileDateien(files);
-          if (r === 'heruntergeladen') toast(files.length + ' Bilder heruntergeladen'); else if (r === 'geteilt') toast('Geteilt');
-        } catch (e) { toast('Bild-Export fehlgeschlagen: ' + e.message, 4000); }
+        } catch (e) { toast('Bild-Export fehlgeschlagen: ' + e.message, 4000); return; }
+        const inhalt = el('div', {}, el('h2', {}, files.length + (files.length === 1 ? ' Bild' : ' Bilder') + ' fertig'),
+          el('p', { class: 'hinweis' }, 'Übersicht und je Werfer eine Seite, 1080 px breit.'),
+          el('div', { class: 'dialog-knoepfe' },
+            el('button', { class: 'knopf still', on: { click: () => dlg.schliessen() } }, 'Abbrechen'),
+            el('button', { class: 'knopf gelb', on: { click: () => {
+              dlg.schliessen();
+              SZ.Mehr.teileDateien(files).then(r => { if (r === 'heruntergeladen') toast(files.length + ' Bilder heruntergeladen'); else if (r === 'geteilt') toast('Geteilt'); else if (r === 'nicht-moeglich') toast('Teilen geht hier nicht – bitte „Drucken / Als PDF“ nutzen', 4000); }, e => toast('Teilen fehlgeschlagen: ' + e.message, 4000));
+            } } }, 'Jetzt teilen')));
+        const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => {} });
       } } }, 'Als Bild teilen')));
     wrap.appendChild(seiten);
     return wrap;

@@ -145,7 +145,7 @@ Endung `.spielzettel.json`, UTF-8, ein JSON-Objekt:
 | `halbzeit`, `minute`, `sekunde` | Zahlen | Spielzeit innerhalb der Halbzeit |
 
 ### Koordinaten
-- **Feld** (Draufsicht, Tor unten): `x` 0 = links, 1 = rechts aus Sicht des Werfers; `y` 0 = 15 m vor dem Tor, 1 = Torlinie. Feldkreis-Grenze liegt bei etwa `y = 0,7` (6 m), 7-m-Punkt bei `{0,5; 0,72}`, 9 m bei etwa `y = 0,55`. Anker für Zonen: Linksaußen `x < 0,2`, Rückraum links/Mitte/rechts je Fünftel, Rechtsaußen `x > 0,8`, Kreis bei `y ≥ 0,78`.
+- **Feld** (Draufsicht, Tor unten): `x` 0 = links, 1 = rechts aus Sicht des Werfers (eine Einheit = 20 m, Pfosten bei `x` 0,425 und 0,575); `y` 0 = 15 m vor dem Tor, 1 = Torlinie (eine Einheit = 15 m). Damit: 6-m-Linie Mitte `y = 0,6`, **7-m-Punkt `{0,5; 0,533}`**, 9 m `y = 0,4`, 4-m-Marke `y = 0,733`. Zonen: Situation `7m` oder Fenster um die 7-m-Marke (`x` 0,45–0,55, `y` 0,503–0,563) → 7 m; `x < 0,2` → Linksaußen, `x > 0,8` → Rechtsaußen; höchstens 7 m vom näheren Pfosten (Torraum plus 1 m) → Kreis; sonst Rückraum links/Mitte/rechts je Fünftel.
 - **Tor** (Blick des Werfers auf das Tor): `x` 0 = linker Pfosten, 1 = rechter Pfosten; `y` 0 = Latte, 1 = Boden. Werte außerhalb 0–1 bedeuten „vorbei“ (z. B. `x: 1,1` rechts daneben, `y: -0,1` drüber). Zielbereiche 3×3: oben/Mitte/unten × links/Mitte/rechts je Drittel.
 
 ### Zusammenführen beim Einlesen
@@ -193,8 +193,15 @@ Installation auf dem iPhone: Seite in Safari öffnen → Teilen → „Zum Home-
 ## Entscheidungen
 
 - **Feld-Koordinate `y = 0` ist 15 m vor dem Tor**, nicht die Mittellinie: 20 px/m in beide Richtungen bei 400×300, Kreisbögen unverzerrt; Würfe von weiter hinten sind selten und liegen dann am oberen Rand.
-- **Zonen:** Wurfposition in sechs Bereiche (LA, RL, RM, RR, RA, KM) nach Fünfteln der Breite und Kreisnähe (`y ≥ 0,78`), 7 m über die Situation; Zielbereiche 3×3 je Drittel.
-- **Ergebnis aus dem Rahmen ableiten:** Tipp auf den Torrahmen (±10 Einheiten) setzt `alu` und `ergebnis: "alu"`; Tipp außerhalb des Tors setzt `vorbei`; innerhalb bleibt das Ergebnis offen, bis es in der Leiste gesetzt wird (ein Tipp weniger je Wurf).
+- **Zonen:** Wurfposition in sechs Bereiche (LA, RL, RM, RR, RA, KM) plus 7 m: Außen nach Fünfteln der Breite (zuerst geprüft, damit Außenwürfe nahe der Torlinie nicht zum Kreis werden), Kreis geometrisch als höchstens 7 m vom näheren Pfosten, 7 m über die Situation oder das Fenster um die Marke; Zielbereiche 3×3 je Drittel.
+- **Ergebnis aus dem Rahmen ableiten:** Tipp auf den Torrahmen (±10 Einheiten) setzt `alu` und `ergebnis: "alu"`; Tipp außerhalb des Tors setzt `vorbei`; innerhalb bleibt das Ergebnis offen, bis es in der Leiste gesetzt wird (ein Tipp weniger je Wurf). Ein anderes Ergebnis in der Leiste löscht `alu` wieder; die Chips „Pfosten links/rechts“ und „Latte“ setzen beides und schieben den Zielpunkt auf den Rahmen.
+- **Werfer nachträglich änderbar:** Die Leiste „Letzter Wurf“ bietet die Nummern der werfenden Mannschaft; ein falsch getippter Werfer kostet keinen neuen Wurf.
+- **Scrollposition bleibt** bei Aktionen auf derselben Seite (Filterchip, Werferkarte auf/zu); nur ein Routenwechsel springt nach oben.
+- **Tippflächen:** Chips, kleine Knöpfe und die Uhr sind mindestens 44 px hoch (Test in `tests/t-ui.js`).
+- **Service Worker wartet höchstens 3 s** auf das Netz, dann startet die App aus dem Cache; die Netzantwort füllt den Cache im Hintergrund.
+- **Bild-Export zweistufig:** erst alle PNGs erzeugen, dann teilt ein eigener Tipp „Jetzt teilen“ (iOS verlangt die Nutzeraktion direkt vor dem Teilen-Menü).
+- **„Fertig“ im Live-Spiel pausiert die Uhr.**
+- **Dateiprüfung:** Ein `mannschaft`-Name in einem Wurf muss in `mannschaften` vorkommen, sonst meldet das Einlesen den Ort (sonst wäre der Wurf unsichtbar).
 - **Tipp oder Wisch:** Gesamtstrecke unter 12 px = Tipp, sonst Laufweg (auf höchstens 24 Punkte ausgedünnt).
 - **Spielerdaten-Konflikt beim Einlesen:** lokal gewinnt, leere Felder werden gefüllt; nie löschen.
 - **Gegentor bei leerem Tor:** `spielerId: null`, zählt für den Spielstand, nicht für eine Torhüterquote.

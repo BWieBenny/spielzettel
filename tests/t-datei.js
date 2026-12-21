@@ -202,3 +202,10 @@ test('dateiname: mehrere Spiele und Sicherung', () => {
   ok(/^Spielzettel-2-Spiele-\d{4}-\d{2}-\d{2}\.spielzettel\.json$/.test(D2().dateiname([s, s], false)));
   ok(/^Spielzettel-Sicherung-\d{4}-\d{2}-\d{2}\.spielzettel\.json$/.test(D2().dateiname([s], true)));
 });
+
+test('pruefeDatei: Wurf mit Mannschaftsnamen, der nicht in mannschaften steht → Fehler mit Ort', () => {
+  const d = { format: 'spielzettel', version: 1, mannschaften: [{ name: 'HSG Beispielhausen', spieler: [] }], spiele: [{ art: 'analyse', datum: '2026-01-01', ereignisse: [
+    { typ: 'wurf', mannschaft: 'HSG Beispielhausen e.V.', nummer: 7, pos: { x: 0.5, y: 0.5 } }] }] };
+  const p = SZ.Daten.pruefeDatei(d);
+  eq(p.ok, false); ok(p.fehler.some(f => /Spiel 1, Wurf 1: mannschaft/.test(f) && /HSG Beispielhausen e\.V\./.test(f)), p.fehler.join(' | '));
+});

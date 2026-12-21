@@ -104,7 +104,7 @@ SZ.Gegner = (() => {
       const p = e.target.closest('.punkt'); if (!p) return;
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
-      toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
+      toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
     });
     k.appendChild(torDiv);
     k.appendChild(el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }));

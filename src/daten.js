@@ -108,6 +108,7 @@ SZ.Daten = (() => {
         if (e.typ === 'wurf') {
           const o = ort + ', Wurf ' + (j + 1);
           if (e.mannschaftId == null && e.mannschaft == null) fehler.push(o + ': mannschaft (Name) oder mannschaftId fehlt');
+          else if (e.mannschaftId == null && !d.mannschaften.some(m => istObj(m) && normName(m.name) === normName(e.mannschaft))) fehler.push(o + ': mannschaft „' + e.mannschaft + '“ steht nicht in mannschaften');
           if (e.nummer != null && !istZahl(Number(e.nummer))) fehler.push(o + ': nummer muss eine Zahl sein');
           punkt(o, 'pos', e.pos, true);
           punkt(o, 'ziel', e.ziel, false);

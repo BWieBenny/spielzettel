@@ -66,13 +66,13 @@ a{color:var(--blau)}
 .knopf.gelb{background:var(--gelb);color:#10233f}
 .knopf.gruen{background:var(--gruen)}
 .knopf.breit{width:100%;margin-top:8px}
-.knopf.klein{min-height:36px;padding:0 10px;font-size:14px;border-radius:9px}
+.knopf.klein{min-height:44px;padding:0 10px;font-size:14px;border-radius:9px}
 .knopf-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .knopf-reihe .knopf{flex:1}
 
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{min-height:36px;padding:0 12px;border:1px solid var(--rand);border-radius:18px;background:var(--karte);color:var(--fg);font-size:14px;white-space:nowrap}
+.chip{min-height:44px;padding:0 12px;border:1px solid var(--rand);border-radius:18px;background:var(--karte);color:var(--fg);font-size:14px;white-space:nowrap}
 .chip.aktiv{background:var(--blau);border-color:var(--blau);color:#fff}
 .chip.gelb.aktiv{background:var(--gelb);border-color:var(--gelb);color:#10233f}
 .chip.gruen.aktiv{background:var(--gruen);border-color:var(--gruen);color:#fff}
@@ -168,8 +168,8 @@ svg.verlauf{display:block;width:100%;height:160px}
 .optionen-gruppe{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .optionen-titel{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dezent)}
 .optionen .chips{margin:0}
-.optionen .chip{min-height:34px;padding:0 10px;font-size:13px}
-.optionen .minute,.optionen .notiz{min-height:34px;padding:0 10px;border:1px solid var(--rand);border-radius:17px;background:var(--bg);color:var(--fg);font-size:14px}
+.optionen .chip{min-height:44px;padding:0 10px;font-size:13px}
+.optionen .minute,.optionen .notiz{min-height:44px;padding:0 10px;border:1px solid var(--rand);border-radius:17px;background:var(--bg);color:var(--fg);font-size:14px}
 .optionen .minute{width:72px}
 .optionen .notiz{width:100%;border-radius:10px;min-height:40px}
 .erf-fuss{display:flex;gap:4px;justify-content:space-between;padding:6px 8px;margin-top:auto}
@@ -216,7 +216,7 @@ svg.verlauf{display:block;width:100%;height:160px}
 .live-kopf .namen{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spielstand{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .live-kopf .zeit{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px}
-.uhr{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
+.uhr{border:0;min-height:44px;min-width:72px;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
 .uhr.laeuft{background:var(--gelb);color:#10233f}
 .live-kopf .rechts{display:flex;flex-direction:column;gap:4px}
 .torhueter-block{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin:8px;padding:8px 10px;border-radius:12px;background:var(--karte);box-shadow:var(--schatten);border-left:5px solid var(--gruen)}

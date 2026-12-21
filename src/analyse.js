@@ -74,8 +74,8 @@ SZ.Analyse = (() => {
     const nummern = el('div', { class: 'nummernleiste' });
     const feldBereich = el('div', { class: 'feld-bereich' });
     const feldSeite = el('div', { class: 'feld-seite' },
-      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.72 }, laufweg: [], situation: '7m' }) } }, '7 m'),
-      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.3 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
+      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.533 }, laufweg: [], situation: '7m' }) } }, '7 m'),
+      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.45 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
     const torBereich = el('div', { class: 'tor-bereich' });
     const torSeite = el('div', { class: 'tor-seite' },
       el('button', { class: 'knopf klein', on: { click: () => speichereWurf(null, null, 'geblockt') } }, 'geblockt'),
@@ -190,8 +190,12 @@ SZ.Analyse = (() => {
       if (!st.optionenOffen || !w) return;
       const chipReihe = (titel, werte, feld, mehrfach) => el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, titel),
         el('div', { class: 'chips' }, werte.map(v => el('button', { class: 'chip' + (w[feld] === v ? ' aktiv' : ''), on: { click: async () => { w[feld] = w[feld] === v ? null : v; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v] || String(v)))));
+      const werfende = ms.find(x => x.id === w.mannschaftId) || st.werfende;
       optionen.append(
-        chipReihe('Ergebnis', D.ERGEBNISSE, 'ergebnis'),
+        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Werfer'), el('div', { class: 'chips scroll werfer-chips' }, werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer).map(s => el('button', { class: 'chip' + (w.spielerId === s.id ? ' aktiv' : ''), on: { click: async () => { w.spielerId = s.id; w.nummer = s.nummer; w.name = s.name; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, String(s.nummer) + (s.name ? ' ' + s.name.split(' ').pop() : ''))))),
+        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Ergebnis'), el('div', { class: 'chips' },
+          ...D.ERGEBNISSE.map(v => el('button', { class: 'chip' + (w.ergebnis === v ? ' aktiv' : ''), on: { click: async () => { w.ergebnis = w.ergebnis === v ? null : v; if (w.ergebnis !== 'alu') w.alu = null; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v])),
+          ...D.ALU.map(v => el('button', { class: 'chip' + (w.alu === v ? ' aktiv' : ''), on: { click: async () => { if (w.alu === v) { w.alu = null; if (w.ergebnis === 'alu') w.ergebnis = null; } else { w.alu = v; w.ergebnis = 'alu'; if (w.ziel) { if (v === 'pfostenL') w.ziel.x = 0; else if (v === 'pfostenR') w.ziel.x = 1; else w.ziel.y = 0; } } await speichern(); zeichneOptionen(); zeichneTor(); } } }, D.BESCHRIFTUNG[v])))),
         chipReihe('Wurfart', D.WURFARTEN, 'wurfart'),
         el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Finte / Arm'), el('div', { class: 'chips' },
           el('button', { class: 'chip' + (w.finte ? ' aktiv' : ''), on: { click: async () => { w.finte = !w.finte; await speichern(); zeichneOptionen(); zeichneTor(); } } }, 'Finte'),
@@ -205,7 +209,7 @@ SZ.Analyse = (() => {
       optionen.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Notiz'), el('input', { class: 'notiz', type: 'text', placeholder: 'z. B. nach Sperre, Zielpunkt geschätzt', value: w.notiz || '', on: { change: async e => { w.notiz = e.target.value; await speichern(); } } })));
     }
     function beschreibe(w) {
-      const teile = [SZ.Auswertung.feldZone(w.pos), w.ziel ? SZ.Auswertung.torZone(w.ziel) : 'ohne Zielpunkt', w.ergebnis ? D.BESCHRIFTUNG[w.ergebnis] : 'offen', w.wurfart ? D.BESCHRIFTUNG[w.wurfart] : null, w.finte ? 'Finte' : null];
+      const teile = [SZ.Auswertung.feldZone(w.pos, w.situation), w.ziel ? SZ.Auswertung.torZone(w.ziel) : 'ohne Zielpunkt', w.ergebnis ? D.BESCHRIFTUNG[w.ergebnis] : 'offen', w.wurfart ? D.BESCHRIFTUNG[w.wurfart] : null, w.finte ? 'Finte' : null];
       return teile.filter(Boolean).join(' · ');
     }
 

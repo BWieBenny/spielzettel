@@ -136,7 +136,7 @@ SZ.Live = (() => {
     const spielstand = el('div', { class: 'spielstand' }), uhr = el('button', { class: 'uhr', on: { click: uhrStellen } }), hz = el('span', { class: 'halbzeit-anzeige' });
     const startKnopf = el('button', { class: 'knopf klein gelb', on: { click: async () => { const z = zustand(spiel); if (z.laufend) uhrPause(spiel); else uhrStart(spiel); await speichern(); zeichneKopf(); } } });
     const kopf = el('div', { class: 'live-kopf' },
-      el('button', { class: 'knopf klein still hell', on: { click: () => SZ.UI.gehe('#/live/' + spiel.id + '/auswertung') } }, 'Fertig'),
+      el('button', { class: 'knopf klein still hell', on: { click: async () => { uhrPause(spiel); await speichern(); SZ.UI.gehe('#/live/' + spiel.id + '/auswertung'); } } }, 'Fertig'),
       el('div', { class: 'mitte' }, el('div', { class: 'namen' }, (m.name || 'Eigene') + ' – ' + (spiel.gastName || '?')), spielstand, el('div', { class: 'zeit' }, hz, uhr)),
       el('div', { class: 'rechts' }, startKnopf, el('button', { class: 'knopf klein still hell', on: { click: halbzeitWechsel } }, '2. Halbzeit')));
     const twBlock = el('div', { class: 'torhueter-block' });

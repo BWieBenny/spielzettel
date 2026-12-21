@@ -46,7 +46,7 @@
           "pos": { "x": 0.06, "y": 0.90 }, "ziel": { "x": 0.95, "y": 0.02 }, "alu": "latte", "laufweg": [],
           "ergebnis": "alu", "wurfart": "sprung", "finte": false, "situation": null, "wurfarm": "links", "halbzeit": 2, "minute": 41, "notiz": "Zielpunkt geschätzt, Kamera verdeckt" },
         { "typ": "wurf", "mannschaft": "HSG Beispielhausen", "nummer": 14, "name": "Tim Beispiel",
-          "pos": { "x": 0.5, "y": 0.72 }, "ziel": { "x": 0.85, "y": 0.80 }, "alu": null, "laufweg": [],
+          "pos": { "x": 0.5, "y": 0.533 }, "ziel": { "x": 0.85, "y": 0.80 }, "alu": null, "laufweg": [],
           "ergebnis": "gehalten", "wurfart": null, "finte": false, "situation": "7m", "wurfarm": null, "halbzeit": 2, "minute": 55, "notiz": "" }
       ]
     }

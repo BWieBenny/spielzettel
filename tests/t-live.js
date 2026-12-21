@@ -139,3 +139,11 @@ test('Live: Übersicht listet Live-Spiele mit Stand', async () => {
   SZ.UI.gehe('#/live'); await sleep(100);
   const z = $$('.live-zeile'); eq(z.length, 1); ok(z[0].textContent.includes('0:1'), z[0].textContent);
 });
+
+test('Live: Fertig pausiert die Uhr', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Start')); await sleep(300);
+  klick(knopf('Fertig')); await until(() => location.hash.endsWith('/auswertung'), 1000, 'Auswertung');
+  await sleep(50);
+  eq((await SZ.DB.holeSpiel(s.id)).uhr.laeuft, false);
+});

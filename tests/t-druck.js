@@ -63,3 +63,17 @@ test('Druck: Druck-Stylesheet blendet Tableiste aus', () => {
   }
   ok(gefunden, 'Regel @media print .tabs{display:none}');
 });
+
+test('Druck: „Als Bild teilen“ erzeugt die Bilder und teilt erst auf „Jetzt teilen“ (Nutzeraktion)', async () => {
+  const { g } = await druckDaten();
+  SZ.UI.gehe('#/druck/' + g.id); await sleep(150);
+  const alt = SZ.Mehr.teileDateien; const gefangen = [];
+  SZ.Mehr.teileDateien = async files => { gefangen.push(files); return 'geteilt'; };
+  try {
+    klick(knopf('Als Bild teilen'));
+    await until(() => knopf('Jetzt teilen'), 8000, 'Knopf Jetzt teilen');
+    eq(gefangen.length, 0, 'noch nicht geteilt');
+    klick(knopf('Jetzt teilen')); await sleep(100);
+    eq(gefangen.length, 1); eq(gefangen[0].length, 3); ok(gefangen[0][0].name.endsWith('.png'));
+  } finally { SZ.Mehr.teileDateien = alt; }
+});

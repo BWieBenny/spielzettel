@@ -95,3 +95,21 @@ test('UI: toast erscheint und verschwindet', async () => {
 test('UI: datum formatiert TT.MM.JJJJ, leer liefert leer', () => {
   eq(SZ.UI.datum('2026-11-02'), '02.11.2026'); eq(SZ.UI.datum(''), ''); eq(SZ.UI.datum(null), '');
 });
+
+test('UI: neu() behält die Scrollposition, ein Routenwechsel springt nach oben', async () => {
+  SZ.UI.route('#/testlang', () => SZ.UI.el('div', { style: 'height:4000px' }, 'lang'), { titel: 'Lang' });
+  await appStart('#/testlang');
+  window.scrollTo(0, 600); await sleep(50);
+  SZ.UI.neu(); await sleep(80);
+  ok(Math.abs(window.scrollY - 600) < 5, 'bleibt bei 600, ist ' + window.scrollY);
+  SZ.UI.gehe('#/mehr'); await sleep(100);
+  eq(window.scrollY, 0);
+});
+
+test('UI: Tippflächen mindestens 44 px (Chip, kleiner Knopf, Uhr, Optionen-Kopf)', async () => {
+  await appStart('#/mehr');
+  const probe = SZ.UI.el('div', {}, SZ.UI.el('button', { class: 'chip' }, 'Chip'), SZ.UI.el('button', { class: 'knopf klein' }, 'Klein'), SZ.UI.el('button', { class: 'uhr' }, '00:00'), SZ.UI.el('button', { class: 'optionen-kopf' }, 'Kopf'));
+  document.body.appendChild(probe);
+  try { for (const b of probe.children) ok(b.getBoundingClientRect().height >= 44, b.className + ' ist ' + b.getBoundingClientRect().height + ' px'); }
+  finally { probe.remove(); }
+});

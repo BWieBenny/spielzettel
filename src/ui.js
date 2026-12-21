@@ -42,13 +42,15 @@ SZ.UI = (() => {
     return null;
   }
 
-  let rendering = 0;
+  let rendering = 0, letzterHash = null;
   async function render() {
     const app = document.getElementById('app');
     if (!app) return;
     if (!location.hash || location.hash === '#' || location.hash === '#/') { location.replace('#/gegner'); return; }
     const t = finde(location.hash);
     const meins = ++rendering;
+    const gleicheSeite = letzterHash === location.hash, scrollY = window.scrollY; // neu() auf derselben Seite behält die Scrollposition
+    letzterHash = location.hash;
     const seg = location.hash.replace(/^#\//, '').split('/')[0];
     const tab = TAB_FUER[seg] || null;
     let inhalt, opts = t ? t.r.opts : {};
@@ -67,7 +69,7 @@ SZ.UI = (() => {
     app.appendChild(main);
     if (!opts.vollbild) app.appendChild(el('nav', { class: 'tabs' }, TABS.map(([h, text, key]) =>
       el('a', { class: 'tab' + (tab === key ? ' aktiv' : ''), href: h, data: { tab: key } }, el('span', { class: 'tab-symbol ' + key }), text))));
-    window.scrollTo(0, 0);
+    window.scrollTo(0, gleicheSeite ? scrollY : 0);
   }
 
   function zurueck(ziel, params) {

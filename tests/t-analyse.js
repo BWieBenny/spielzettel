@@ -89,7 +89,7 @@ test('Analyse: 7 m setzt Position und Situation', async () => {
   klick($$('.nummernleiste .nummer')[0]);
   klick(knopf('7 m')); await sleep(30);
   tipp(torEl(), ...torRel({ x: 0.5, y: 0.5 })); await sleep(80);
-  const ws = await wuerfe(s); eq(ws[0].situation, '7m'); deep(ws[0].pos, { x: 0.5, y: 0.72 });
+  const ws = await wuerfe(s); eq(ws[0].situation, '7m'); deep(ws[0].pos, { x: 0.5, y: 0.533 });
 });
 
 test('Analyse: Rückgängig entfernt letzten Wurf aus DB', async () => {
@@ -168,4 +168,26 @@ test('Analyse: neueAnalyse legt Spiel an und springt zur Erfassung', async () =>
   const id = await p; ok(id, 'Spiel-ID');
   const sp = await SZ.DB.holeSpiel(id); eq(sp.art, 'analyse'); eq(sp.heimId, g.id); eq(sp.quelle, 'Video 1');
   await until(() => location.hash === '#/analyse/' + id, 1000, 'Sprung zur Erfassung');
+});
+
+test('Analyse: Werfer des letzten Wurfs lässt sich in der Leiste ändern', async () => {
+  const { s, g } = await analyseStart(); const s9 = g.spieler.find(x => x.nummer === 9);
+  klick(nr('7')); await sleep(20);
+  tipp(feldEl(), 0.5, 0.5); await sleep(20); tipp(torEl(), ...torRel({ x: 0.5, y: 0.5 })); await sleep(60);
+  klick($('.optionen-kopf')); await sleep(40);
+  const chip = $$('.optionen .werfer-chips .chip').find(c => c.textContent.trim().startsWith('9'));
+  ok(chip, 'Werfer-Chip 9'); klick(chip); await sleep(80);
+  const ws = await wuerfe(s); eq(ws[0].spielerId, s9.id); eq(ws[0].nummer, 9);
+});
+
+test('Analyse: Ergebnis-Chip „Tor“ nach Pfostentipp setzt alu zurück; Chip „Latte“ setzt alu und ergebnis', async () => {
+  const { s } = await analyseStart();
+  klick(nr('7')); await sleep(20);
+  tipp(feldEl(), 0.5, 0.5); await sleep(20); tipp(torEl(), ...torRel({ x: 0, y: 0.5 })); await sleep(60);
+  eq((await wuerfe(s))[0].alu, 'pfostenL');
+  klick($('.optionen-kopf')); await sleep(40);
+  klick($$('.optionen .chip').find(c => c.textContent.trim() === 'Tor')); await sleep(80);
+  let w = (await wuerfe(s))[0]; eq(w.ergebnis, 'tor'); eq(w.alu, null);
+  klick($$('.optionen .chip').find(c => c.textContent.trim() === 'Latte')); await sleep(80);
+  w = (await wuerfe(s))[0]; eq(w.ergebnis, 'alu'); eq(w.alu, 'latte');
 });

@@ -2,15 +2,22 @@
 /* Spielzettel – Kennzahlen: Feld- und Torzonen, Filter, Wurfbild je Werfer, Live-Auswertung */
 window.SZ = window.SZ || {};
 SZ.Auswertung = (() => {
-  // Feld: x in Fünfteln (LA, RL, RM, RR, RA); y ≥ kreisAb → Kreis; 7-m-Marke bei x 0.48–0.52, y 0.70–0.74
-  const ZONEN = { fuenftel: ['LA', 'RL', 'RM', 'RR', 'RA'], kreisAb: 0.78, siebenM: { x: [0.48, 0.52], y: [0.70, 0.74] } };
+  // Feld (Ruling Task 5): y 0 = 15 m vor dem Tor, y 1 = Torlinie, 20 px/m bei 400×300 → 1 Einheit x = 20 m, 1 Einheit y = 15 m.
+  // Pfosten bei x 0,425 / 0,575. Zonen: Situation 7m oder Fenster um die 7-m-Marke (y 0,533) → 7m;
+  // x < 0,2 → LA, x > 0,8 → RA; höchstens kreisMeter vom näheren Pfosten → KM; sonst Rückraum in Fünfteln.
+  const ZONEN = { fuenftel: ['LA', 'RL', 'RM', 'RR', 'RA'], kreisMeter: 7, pfostenX: [0.425, 0.575], meterX: 20, meterY: 15, siebenM: { x: [0.45, 0.55], y: [0.503, 0.563] } };
   const TORZONEN = ['ol', 'om', 'or', 'ml', 'mm', 'mr', 'ul', 'um', 'ur'];
 
-  function feldZone(pos) {
+  function feldZone(pos, situation = null) {
+    if (situation === '7m') return '7m';
     if (!pos) return null;
     const { x, y } = pos;
     if (x >= ZONEN.siebenM.x[0] && x <= ZONEN.siebenM.x[1] && y >= ZONEN.siebenM.y[0] && y <= ZONEN.siebenM.y[1]) return '7m';
-    if (y >= ZONEN.kreisAb) return 'KM';
+    if (x < 0.2) return 'LA';
+    if (x > 0.8) return 'RA';
+    const dxM = Math.max(0, x < ZONEN.pfostenX[0] ? ZONEN.pfostenX[0] - x : x > ZONEN.pfostenX[1] ? x - ZONEN.pfostenX[1] : 0) * ZONEN.meterX;
+    const dyM = Math.max(0, 1 - y) * ZONEN.meterY;
+    if (Math.hypot(dxM, dyM) <= ZONEN.kreisMeter) return 'KM';
     return ZONEN.fuenftel[Math.min(4, Math.max(0, Math.floor(x * 5)))];
   }
   function torZone(ziel) {
@@ -27,7 +34,7 @@ SZ.Auswertung = (() => {
       if (hat('situation') && !filter.situation.includes(w.situation)) return false;
       if (hat('wurfart') && !filter.wurfart.includes(w.wurfart)) return false;
       if (hat('halbzeit') && !filter.halbzeit.includes(w.halbzeit)) return false;
-      if (hat('zone') && !filter.zone.includes(feldZone(w.pos))) return false;
+      if (hat('zone') && !filter.zone.includes(feldZone(w.pos, w.situation))) return false;
       if (hat('spielerId') && !filter.spielerId.includes(w.spielerId)) return false;
       return true;
     });

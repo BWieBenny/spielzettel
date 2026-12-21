@@ -8,9 +8,6 @@ test('feldZone: (0.3,0.5) → RL, (0.5,0.5) → RM, (0.7,0.5) → RR, (0.9,0.5) 
   eq(A().feldZone({ x: 0.3, y: 0.5 }), 'RL'); eq(A().feldZone({ x: 0.5, y: 0.5 }), 'RM');
   eq(A().feldZone({ x: 0.7, y: 0.5 }), 'RR'); eq(A().feldZone({ x: 0.9, y: 0.5 }), 'RA');
 });
-test('feldZone: (0.5,0.9) → KM', () => eq(A().feldZone({ x: 0.5, y: 0.9 }), 'KM'));
-test('feldZone: (0.5,0.72) → 7m', () => eq(A().feldZone({ x: 0.5, y: 0.72 }), '7m'));
-test('feldZone: ZONEN dokumentiert Grenzen', () => ok(A().ZONEN && A().ZONEN.kreisAb === 0.78, 'kreisAb'));
 
 test('torZone: (0.1,0.1) → ol', () => eq(A().torZone({ x: 0.1, y: 0.1 }), 'ol'));
 test('torZone: (0.5,0.5) → mm, (0.9,0.9) → ur, (0.5,0.95) → um', () => {
@@ -26,7 +23,7 @@ test('filtereWuerfe: ergebnis [tor] liefert nur Tore', () => {
 });
 test('filtereWuerfe: zone, halbzeit, situation, wurfart, spielerId', () => {
   const ws = [w({ pos: { x: 0.1, y: 0.5 }, halbzeit: 1, situation: '7m', wurfart: 'sprung', spielerId: 'a' }), w({ pos: { x: 0.9, y: 0.5 }, halbzeit: 2, wurfart: 'heber', spielerId: 'b' })];
-  eq(A().filtereWuerfe(ws, { zone: ['LA'] })[0].spielerId, 'a');
+  eq(A().filtereWuerfe(ws, { zone: ['7m'] })[0].spielerId, 'a');
   eq(A().filtereWuerfe(ws, { halbzeit: [2] })[0].spielerId, 'b');
   eq(A().filtereWuerfe(ws, { situation: ['7m'] }).length, 1);
   eq(A().filtereWuerfe(ws, { wurfart: ['heber'] })[0].spielerId, 'b');
@@ -98,4 +95,27 @@ test('liveAuswertung: Minute über zweite Halbzeit zählt weiter (30 + minute)',
   const s = SZ.Daten.neuesSpiel({ art: 'live', datum: '2026-01-01', heimId: m.id });
   s.ereignisse = [SZ.Daten.neuesLiveEreignis({ art: 'gegentor', halbzeit: 2, minute: 4, sekunde: 0 })];
   deep(SZ.Auswertung.liveAuswertung(s, m).verlauf[0], { minute: 34, eigene: 0, gegner: 1 });
+});
+
+// Feldgeometrie nach Ruling: y 0 = 15 m vor dem Tor, Pfosten bei x 0,425 / 0,575
+test('feldZone: 7-m-Marke (0.5, 0.533) → 7m, Situation 7m zählt überall als 7m', () => {
+  eq(A().feldZone({ x: 0.5, y: 0.533 }), '7m');
+  eq(A().feldZone({ x: 0.3, y: 0.5 }, '7m'), '7m');
+});
+test('feldZone: Kreis = höchstens 7 m vom näheren Pfosten', () => {
+  eq(A().feldZone({ x: 0.5, y: 0.62 }), 'KM', '6-m-Linie Mitte');
+  eq(A().feldZone({ x: 0.5, y: 0.9 }), 'KM');
+  eq(A().feldZone({ x: 0.3, y: 0.62 }), 'KM', 'halblinks am Kreis');
+  eq(A().feldZone({ x: 0.3, y: 0.5 }), 'RL', '7,5 m vor dem Tor ist Rückraum');
+  eq(A().feldZone({ x: 0.5, y: 0.5 }), 'RM');
+});
+test('feldZone: Außen bleibt Außen, auch nah an der Torlinie', () => {
+  eq(A().feldZone({ x: 0.06, y: 0.9 }), 'LA'); eq(A().feldZone({ x: 0.95, y: 0.97 }), 'RA');
+});
+test('feldZone: ZONEN dokumentiert Kreisradius 7 m und 7-m-Fenster', () => {
+  ok(A().ZONEN.kreisMeter === 7, 'kreisMeter'); ok(A().ZONEN.siebenM.y[0] < 0.533 && A().ZONEN.siebenM.y[1] > 0.533, '7-m-Fenster');
+});
+test('filtereWuerfe: zone 7m greift über die Situation', () => {
+  const w7 = { pos: { x: 0.5, y: 0.533 }, situation: null }, wS = { pos: { x: 0.2, y: 0.5 }, situation: '7m' }, wR = { pos: { x: 0.5, y: 0.45 }, situation: null };
+  eq(A().filtereWuerfe([w7, wS, wR], { zone: ['7m'] }).length, 2);
 });

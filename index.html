@@ -83,13 +83,13 @@ a{color:var(--blau)}
 .knopf.gelb{background:var(--gelb);color:#10233f}
 .knopf.gruen{background:var(--gruen)}
 .knopf.breit{width:100%;margin-top:8px}
-.knopf.klein{min-height:36px;padding:0 10px;font-size:14px;border-radius:9px}
+.knopf.klein{min-height:44px;padding:0 10px;font-size:14px;border-radius:9px}
 .knopf-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .knopf-reihe .knopf{flex:1}
 
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{min-height:36px;padding:0 12px;border:1px solid var(--rand);border-radius:18px;background:var(--karte);color:var(--fg);font-size:14px;white-space:nowrap}
+.chip{min-height:44px;padding:0 12px;border:1px solid var(--rand);border-radius:18px;background:var(--karte);color:var(--fg);font-size:14px;white-space:nowrap}
 .chip.aktiv{background:var(--blau);border-color:var(--blau);color:#fff}
 .chip.gelb.aktiv{background:var(--gelb);border-color:var(--gelb);color:#10233f}
 .chip.gruen.aktiv{background:var(--gruen);border-color:var(--gruen);color:#fff}
@@ -185,8 +185,8 @@ svg.verlauf{display:block;width:100%;height:160px}
 .optionen-gruppe{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .optionen-titel{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dezent)}
 .optionen .chips{margin:0}
-.optionen .chip{min-height:34px;padding:0 10px;font-size:13px}
-.optionen .minute,.optionen .notiz{min-height:34px;padding:0 10px;border:1px solid var(--rand);border-radius:17px;background:var(--bg);color:var(--fg);font-size:14px}
+.optionen .chip{min-height:44px;padding:0 10px;font-size:13px}
+.optionen .minute,.optionen .notiz{min-height:44px;padding:0 10px;border:1px solid var(--rand);border-radius:17px;background:var(--bg);color:var(--fg);font-size:14px}
 .optionen .minute{width:72px}
 .optionen .notiz{width:100%;border-radius:10px;min-height:40px}
 .erf-fuss{display:flex;gap:4px;justify-content:space-between;padding:6px 8px;margin-top:auto}
@@ -233,7 +233,7 @@ svg.verlauf{display:block;width:100%;height:160px}
 .live-kopf .namen{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spielstand{font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .live-kopf .zeit{display:flex;justify-content:center;gap:8px;align-items:center;font-size:13px}
-.uhr{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
+.uhr{border:0;min-height:44px;min-width:72px;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}
 .uhr.laeuft{background:var(--gelb);color:#10233f}
 .live-kopf .rechts{display:flex;flex-direction:column;gap:4px}
 .torhueter-block{display:grid;grid-template-columns:1fr auto auto auto;gap:6px;align-items:center;margin:8px;padding:8px 10px;border-radius:12px;background:var(--karte);box-shadow:var(--schatten);border-left:5px solid var(--gruen)}
@@ -416,6 +416,7 @@ SZ.Daten = (() => {
         if (e.typ === 'wurf') {
           const o = ort + ', Wurf ' + (j + 1);
           if (e.mannschaftId == null && e.mannschaft == null) fehler.push(o + ': mannschaft (Name) oder mannschaftId fehlt');
+          else if (e.mannschaftId == null && !d.mannschaften.some(m => istObj(m) && normName(m.name) === normName(e.mannschaft))) fehler.push(o + ': mannschaft „' + e.mannschaft + '“ steht nicht in mannschaften');
           if (e.nummer != null && !istZahl(Number(e.nummer))) fehler.push(o + ': nummer muss eine Zahl sein');
           punkt(o, 'pos', e.pos, true);
           punkt(o, 'ziel', e.ziel, false);
@@ -646,15 +647,22 @@ SZ.DB = (() => {
 /* Spielzettel – Kennzahlen: Feld- und Torzonen, Filter, Wurfbild je Werfer, Live-Auswertung */
 window.SZ = window.SZ || {};
 SZ.Auswertung = (() => {
-  // Feld: x in Fünfteln (LA, RL, RM, RR, RA); y ≥ kreisAb → Kreis; 7-m-Marke bei x 0.48–0.52, y 0.70–0.74
-  const ZONEN = { fuenftel: ['LA', 'RL', 'RM', 'RR', 'RA'], kreisAb: 0.78, siebenM: { x: [0.48, 0.52], y: [0.70, 0.74] } };
+  // Feld (Ruling Task 5): y 0 = 15 m vor dem Tor, y 1 = Torlinie, 20 px/m bei 400×300 → 1 Einheit x = 20 m, 1 Einheit y = 15 m.
+  // Pfosten bei x 0,425 / 0,575. Zonen: Situation 7m oder Fenster um die 7-m-Marke (y 0,533) → 7m;
+  // x < 0,2 → LA, x > 0,8 → RA; höchstens kreisMeter vom näheren Pfosten → KM; sonst Rückraum in Fünfteln.
+  const ZONEN = { fuenftel: ['LA', 'RL', 'RM', 'RR', 'RA'], kreisMeter: 7, pfostenX: [0.425, 0.575], meterX: 20, meterY: 15, siebenM: { x: [0.45, 0.55], y: [0.503, 0.563] } };
   const TORZONEN = ['ol', 'om', 'or', 'ml', 'mm', 'mr', 'ul', 'um', 'ur'];
 
-  function feldZone(pos) {
+  function feldZone(pos, situation = null) {
+    if (situation === '7m') return '7m';
     if (!pos) return null;
     const { x, y } = pos;
     if (x >= ZONEN.siebenM.x[0] && x <= ZONEN.siebenM.x[1] && y >= ZONEN.siebenM.y[0] && y <= ZONEN.siebenM.y[1]) return '7m';
-    if (y >= ZONEN.kreisAb) return 'KM';
+    if (x < 0.2) return 'LA';
+    if (x > 0.8) return 'RA';
+    const dxM = Math.max(0, x < ZONEN.pfostenX[0] ? ZONEN.pfostenX[0] - x : x > ZONEN.pfostenX[1] ? x - ZONEN.pfostenX[1] : 0) * ZONEN.meterX;
+    const dyM = Math.max(0, 1 - y) * ZONEN.meterY;
+    if (Math.hypot(dxM, dyM) <= ZONEN.kreisMeter) return 'KM';
     return ZONEN.fuenftel[Math.min(4, Math.max(0, Math.floor(x * 5)))];
   }
   function torZone(ziel) {
@@ -671,7 +679,7 @@ SZ.Auswertung = (() => {
       if (hat('situation') && !filter.situation.includes(w.situation)) return false;
       if (hat('wurfart') && !filter.wurfart.includes(w.wurfart)) return false;
       if (hat('halbzeit') && !filter.halbzeit.includes(w.halbzeit)) return false;
-      if (hat('zone') && !filter.zone.includes(feldZone(w.pos))) return false;
+      if (hat('zone') && !filter.zone.includes(feldZone(w.pos, w.situation))) return false;
       if (hat('spielerId') && !filter.spielerId.includes(w.spielerId)) return false;
       return true;
     });
@@ -888,13 +896,15 @@ SZ.UI = (() => {
     return null;
   }
 
-  let rendering = 0;
+  let rendering = 0, letzterHash = null;
   async function render() {
     const app = document.getElementById('app');
     if (!app) return;
     if (!location.hash || location.hash === '#' || location.hash === '#/') { location.replace('#/gegner'); return; }
     const t = finde(location.hash);
     const meins = ++rendering;
+    const gleicheSeite = letzterHash === location.hash, scrollY = window.scrollY; // neu() auf derselben Seite behält die Scrollposition
+    letzterHash = location.hash;
     const seg = location.hash.replace(/^#\//, '').split('/')[0];
     const tab = TAB_FUER[seg] || null;
     let inhalt, opts = t ? t.r.opts : {};
@@ -913,7 +923,7 @@ SZ.UI = (() => {
     app.appendChild(main);
     if (!opts.vollbild) app.appendChild(el('nav', { class: 'tabs' }, TABS.map(([h, text, key]) =>
       el('a', { class: 'tab' + (tab === key ? ' aktiv' : ''), href: h, data: { tab: key } }, el('span', { class: 'tab-symbol ' + key }), text))));
-    window.scrollTo(0, 0);
+    window.scrollTo(0, gleicheSeite ? scrollY : 0);
   }
 
   function zurueck(ziel, params) {
@@ -1081,8 +1091,8 @@ SZ.Analyse = (() => {
     const nummern = el('div', { class: 'nummernleiste' });
     const feldBereich = el('div', { class: 'feld-bereich' });
     const feldSeite = el('div', { class: 'feld-seite' },
-      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.72 }, laufweg: [], situation: '7m' }) } }, '7 m'),
-      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.3 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
+      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.533 }, laufweg: [], situation: '7m' }) } }, '7 m'),
+      el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.45 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
     const torBereich = el('div', { class: 'tor-bereich' });
     const torSeite = el('div', { class: 'tor-seite' },
       el('button', { class: 'knopf klein', on: { click: () => speichereWurf(null, null, 'geblockt') } }, 'geblockt'),
@@ -1197,8 +1207,12 @@ SZ.Analyse = (() => {
       if (!st.optionenOffen || !w) return;
       const chipReihe = (titel, werte, feld, mehrfach) => el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, titel),
         el('div', { class: 'chips' }, werte.map(v => el('button', { class: 'chip' + (w[feld] === v ? ' aktiv' : ''), on: { click: async () => { w[feld] = w[feld] === v ? null : v; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v] || String(v)))));
+      const werfende = ms.find(x => x.id === w.mannschaftId) || st.werfende;
       optionen.append(
-        chipReihe('Ergebnis', D.ERGEBNISSE, 'ergebnis'),
+        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Werfer'), el('div', { class: 'chips scroll werfer-chips' }, werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer).map(s => el('button', { class: 'chip' + (w.spielerId === s.id ? ' aktiv' : ''), on: { click: async () => { w.spielerId = s.id; w.nummer = s.nummer; w.name = s.name; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, String(s.nummer) + (s.name ? ' ' + s.name.split(' ').pop() : ''))))),
+        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Ergebnis'), el('div', { class: 'chips' },
+          ...D.ERGEBNISSE.map(v => el('button', { class: 'chip' + (w.ergebnis === v ? ' aktiv' : ''), on: { click: async () => { w.ergebnis = w.ergebnis === v ? null : v; if (w.ergebnis !== 'alu') w.alu = null; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v])),
+          ...D.ALU.map(v => el('button', { class: 'chip' + (w.alu === v ? ' aktiv' : ''), on: { click: async () => { if (w.alu === v) { w.alu = null; if (w.ergebnis === 'alu') w.ergebnis = null; } else { w.alu = v; w.ergebnis = 'alu'; if (w.ziel) { if (v === 'pfostenL') w.ziel.x = 0; else if (v === 'pfostenR') w.ziel.x = 1; else w.ziel.y = 0; } } await speichern(); zeichneOptionen(); zeichneTor(); } } }, D.BESCHRIFTUNG[v])))),
         chipReihe('Wurfart', D.WURFARTEN, 'wurfart'),
         el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Finte / Arm'), el('div', { class: 'chips' },
           el('button', { class: 'chip' + (w.finte ? ' aktiv' : ''), on: { click: async () => { w.finte = !w.finte; await speichern(); zeichneOptionen(); zeichneTor(); } } }, 'Finte'),
@@ -1212,7 +1226,7 @@ SZ.Analyse = (() => {
       optionen.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Notiz'), el('input', { class: 'notiz', type: 'text', placeholder: 'z. B. nach Sperre, Zielpunkt geschätzt', value: w.notiz || '', on: { change: async e => { w.notiz = e.target.value; await speichern(); } } })));
     }
     function beschreibe(w) {
-      const teile = [SZ.Auswertung.feldZone(w.pos), w.ziel ? SZ.Auswertung.torZone(w.ziel) : 'ohne Zielpunkt', w.ergebnis ? D.BESCHRIFTUNG[w.ergebnis] : 'offen', w.wurfart ? D.BESCHRIFTUNG[w.wurfart] : null, w.finte ? 'Finte' : null];
+      const teile = [SZ.Auswertung.feldZone(w.pos, w.situation), w.ziel ? SZ.Auswertung.torZone(w.ziel) : 'ohne Zielpunkt', w.ergebnis ? D.BESCHRIFTUNG[w.ergebnis] : 'offen', w.wurfart ? D.BESCHRIFTUNG[w.wurfart] : null, w.finte ? 'Finte' : null];
       return teile.filter(Boolean).join(' · ');
     }
 
@@ -1356,7 +1370,7 @@ SZ.Gegner = (() => {
       const p = e.target.closest('.punkt'); if (!p) return;
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
-      toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
+      toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
     });
     k.appendChild(torDiv);
     k.appendChild(el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }));
@@ -1538,7 +1552,7 @@ SZ.Live = (() => {
     const spielstand = el('div', { class: 'spielstand' }), uhr = el('button', { class: 'uhr', on: { click: uhrStellen } }), hz = el('span', { class: 'halbzeit-anzeige' });
     const startKnopf = el('button', { class: 'knopf klein gelb', on: { click: async () => { const z = zustand(spiel); if (z.laufend) uhrPause(spiel); else uhrStart(spiel); await speichern(); zeichneKopf(); } } });
     const kopf = el('div', { class: 'live-kopf' },
-      el('button', { class: 'knopf klein still hell', on: { click: () => SZ.UI.gehe('#/live/' + spiel.id + '/auswertung') } }, 'Fertig'),
+      el('button', { class: 'knopf klein still hell', on: { click: async () => { uhrPause(spiel); await speichern(); SZ.UI.gehe('#/live/' + spiel.id + '/auswertung'); } } }, 'Fertig'),
       el('div', { class: 'mitte' }, el('div', { class: 'namen' }, (m.name || 'Eigene') + ' – ' + (spiel.gastName || '?')), spielstand, el('div', { class: 'zeit' }, hz, uhr)),
       el('div', { class: 'rechts' }, startKnopf, el('button', { class: 'knopf klein still hell', on: { click: halbzeitWechsel } }, '2. Halbzeit')));
     const twBlock = el('div', { class: 'torhueter-block' });
@@ -1985,7 +1999,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-162019' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-164151' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2114,10 +2128,12 @@ SZ.Druck = (() => {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
       const img = new Image();
       img.onload = () => {
-        const skala = breite / w;
-        const c = document.createElement('canvas'); c.width = Math.round(w * skala); c.height = Math.round(h * skala);
-        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(skala, skala); ctx.drawImage(img, 0, 0);
-        c.toBlob(b => b ? resolve(b) : reject(new Error('Bild konnte nicht erzeugt werden')), 'image/png');
+        try {
+          const skala = breite / w;
+          const c = document.createElement('canvas'); c.width = Math.round(w * skala); c.height = Math.round(h * skala);
+          const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.scale(skala, skala); ctx.drawImage(img, 0, 0);
+          c.toBlob(b => b ? resolve(b) : reject(new Error('Bild konnte nicht erzeugt werden')), 'image/png');
+        } catch (e) { reject(new Error('Bild konnte nicht erzeugt werden (' + (e && e.name || e) + ')')); }
       };
       img.onerror = () => reject(new Error('Bild konnte nicht gezeichnet werden'));
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -2142,14 +2158,23 @@ SZ.Druck = (() => {
       el('button', { class: 'knopf still', on: { click: () => SZ.UI.gehe('#/gegner/' + g.id) } }, 'Zurück'),
       el('button', { class: 'knopf', on: { click: () => window.print() } }, 'Drucken / Als PDF'),
       el('button', { class: 'knopf gelb', on: { click: async () => {
+        // Zweistufig: erst alle Bilder erzeugen (dauert), dann teilt ein eigener Tipp – iOS verlangt die Nutzeraktion direkt vor navigator.share.
         toast('Bilder werden erzeugt …');
+        let files;
         try {
-          const files = [];
+          files = [];
           let i = 1;
           for (const s of seiten.querySelectorAll('.druck-seite')) { const b = await alsBild(s, { breite: 1080 }); files.push(new File([b], 'Spickzettel-' + g.name.replace(/[^\wäöüÄÖÜß-]+/g, '_') + '-' + (i++) + '.png', { type: 'image/png' })); }
-          const r = await SZ.Mehr.teileDateien(files);
-          if (r === 'heruntergeladen') toast(files.length + ' Bilder heruntergeladen'); else if (r === 'geteilt') toast('Geteilt');
-        } catch (e) { toast('Bild-Export fehlgeschlagen: ' + e.message, 4000); }
+        } catch (e) { toast('Bild-Export fehlgeschlagen: ' + e.message, 4000); return; }
+        const inhalt = el('div', {}, el('h2', {}, files.length + (files.length === 1 ? ' Bild' : ' Bilder') + ' fertig'),
+          el('p', { class: 'hinweis' }, 'Übersicht und je Werfer eine Seite, 1080 px breit.'),
+          el('div', { class: 'dialog-knoepfe' },
+            el('button', { class: 'knopf still', on: { click: () => dlg.schliessen() } }, 'Abbrechen'),
+            el('button', { class: 'knopf gelb', on: { click: () => {
+              dlg.schliessen();
+              SZ.Mehr.teileDateien(files).then(r => { if (r === 'heruntergeladen') toast(files.length + ' Bilder heruntergeladen'); else if (r === 'geteilt') toast('Geteilt'); else if (r === 'nicht-moeglich') toast('Teilen geht hier nicht – bitte „Drucken / Als PDF“ nutzen', 4000); }, e => toast('Teilen fehlgeschlagen: ' + e.message, 4000));
+            } } }, 'Jetzt teilen')));
+        const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => {} });
       } } }, 'Als Bild teilen')));
     wrap.appendChild(seiten);
     return wrap;
@@ -2163,7 +2188,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261221-162019';
+SZ.VERSION = '20261221-164151';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

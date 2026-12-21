@@ -3,6 +3,7 @@
 async function appStart(hash = '#/gegner') {
   await SZ.DB.oeffne('spielzettel-test'); await SZ.DB.leere();
   localStorage.clear();
+  $$('.dialog-hinter, .toast').forEach(e => e.remove());
   location.hash = hash;
   await SZ.app();
   await sleep(50);
@@ -10,7 +11,7 @@ async function appStart(hash = '#/gegner') {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const klick = el => { ok(el, 'Element zum Klicken fehlt'); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); };
-const knopf = (text, r = document) => $$('button', r).find(b => b.textContent.trim() === text || b.textContent.trim().startsWith(text));
+const knopf = (text, r = document) => $$('button', r).find(b => b.textContent.trim() === text) || $$('button', r).find(b => b.textContent.includes(text));
 
 test('UI: start rendert Tableiste mit 4 Tabs', async () => {
   await appStart();

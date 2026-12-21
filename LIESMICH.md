@@ -184,7 +184,7 @@ bash icons.sh                                                        # Icons neu
 
 ## Veröffentlichung
 
-Geplant: öffentliches Repo `BWieBenny/spielzettel`, GitHub Pages `https://bwiebenny.github.io/spielzettel/` (wie Durak; nur Push auf `main` erreicht die Handys). **Noch nicht angelegt**, erst nach Bennys Ja. Bis dahin: Branch `spielzettel-bau`, `main` leer.
+Öffentliches Repo `BWieBenny/spielzettel`, GitHub Pages `https://bwiebenny.github.io/spielzettel/` (Quelle: Branch `main`, Wurzel; angelegt 21.12.2026, wie Durak). Nur ein Push auf `main` erreicht die Handys. Vor jedem Push `build.sh` laufen lassen, damit `index.html` und `sw.js` zum Quellstand passen.
 
 Im Repo liegen nur Quellen, Build und die Beispieldatei mit fiktiven Namen. `docs/trikots.jpg` (Mannschaftsfoto) ist git-ignoriert. Keine echten Spieler- oder Gegnerdaten einchecken.
 

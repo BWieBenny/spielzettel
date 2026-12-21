@@ -1919,6 +1919,12 @@ SZ.Mehr = (() => {
     const r = await teileDatei(obj, D.dateiname(spiele, true));
     if (r !== 'abgebrochen') toast(r === 'geteilt' ? 'Sicherung geteilt' : 'Sicherung heruntergeladen');
   }
+  async function musterspielLaden() {
+    let obj;
+    try { const r = await fetch(SZ.Mehr.musterspielUrl); if (!r.ok) throw new Error('HTTP ' + r.status); obj = await r.json(); }
+    catch (e) { toast('Musterspiel nicht ladbar (' + e.message + ') – einmal mit Netz öffnen', 4000); return null; }
+    return SZ.Spiele.einlesen(obj);
+  }
   async function sicherungEinlesen(file) {
     let obj;
     try { obj = await leseDatei(file); } catch (e) { await frage('Datei kann nicht gelesen werden:\n' + e.message, [{ text: 'OK', wert: 1 }], { abbrechen: false }); return null; }
@@ -1988,6 +1994,10 @@ SZ.Mehr = (() => {
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, m.name), el('div', { class: 'neben' }, (m.eigene ? 'Eigene · ' : 'Gegner · ') + m.spieler.length + ' Spieler')), el('span', { class: 'pfeil' }, '›'))) : leer('Noch keine Mannschaft. Lege deine eigene Mannschaft an, dann die Gegner.'),
       el('button', { class: 'knopf breit', on: { click: async () => { if (await neueMannschaft(ms.length === 0)) SZ.UI.neu(); } } }, 'Neue Mannschaft'));
     wrap.appendChild(liste);
+    wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Musterspiel'),
+      el('p', { class: 'hinweis' }, 'Ein erfundenes Analyse-Spiel HC Musterhausen – SV Beispieltal mit 40 Torwürfen je Mannschaft, zum Ausprobieren von Gegner-Ansicht und Spickzettel. Lässt sich unter „Spiele“ wieder löschen.'),
+      el('div', { class: 'knopf-reihe' },
+        el('button', { class: 'knopf still', on: { click: musterspielLaden } }, 'Musterspiel laden'))));
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Sicherung'),
       el('p', { class: 'hinweis' }, 'Alle Mannschaften und Spiele als eine Datei. Hebe sie regelmäßig irgendwo auf (Dateien, Cloud, Mail an dich selbst).'),
       el('div', { class: 'knopf-reihe' },
@@ -1999,7 +2009,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-164151' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-184023' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2055,7 +2065,7 @@ SZ.Mehr = (() => {
     SZ.UI.route('#/mehr/mannschaft/:id', seiteMannschaft, { titel: 'Mannschaft', zurueck: '#/mehr' });
   }
 
-  return { routen, teileDateien, teileDatei, leseDatei, dateiWaehlen, fuehreSpielerZusammen, sicherungTeilen, sicherungEinlesen, neueMannschaft, spielerBearbeiten, alleEntscheidungen };
+  return { routen, musterspielUrl: './docs/musterspiel.spielzettel.json', teileDateien, teileDatei, leseDatei, dateiWaehlen, musterspielLaden, fuehreSpielerZusammen, sicherungTeilen, sicherungEinlesen, neueMannschaft, spielerBearbeiten, alleEntscheidungen };
 })();
 </script>
 <script>
@@ -2188,7 +2198,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261221-164151';
+SZ.VERSION = '20261221-184023';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

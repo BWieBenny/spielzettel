@@ -209,3 +209,26 @@ test('pruefeDatei: Wurf mit Mannschaftsnamen, der nicht in mannschaften steht �
   const p = SZ.Daten.pruefeDatei(d);
   eq(p.ok, false); ok(p.fehler.some(f => /Spiel 1, Wurf 1: mannschaft/.test(f) && /HSG Beispielhausen e\.V\./.test(f)), p.fehler.join(' | '));
 });
+
+test('pruefeDatei: Musterspiel ist gültig und hat 40 Würfe je Mannschaft', async () => {
+  const m = await (await fetch('../docs/musterspiel.spielzettel.json')).json();
+  const r = D2().pruefeDatei(m);
+  deep(r.fehler, []); eq(r.ok, true);
+  eq(m.mannschaften.length, 2); eq(m.spiele.length, 1); eq(m.spiele[0].art, 'analyse');
+  const ws = m.spiele[0].ereignisse.filter(e => e.typ === 'wurf');
+  eq(ws.length, 80);
+  for (const t of m.mannschaften) eq(ws.filter(w => w.mannschaft === t.name).length, 40, '40 Würfe für ' + t.name);
+  // jeder Werfer steht im Kader, jeder Wurf hat Ergebnis und Minute, Zielpunkt außer bei geblockt
+  for (const w of ws) {
+    const t = m.mannschaften.find(x => x.name === w.mannschaft);
+    ok(t.spieler.some(s => s.nummer === w.nummer), 'Nr. ' + w.nummer + ' im Kader ' + t.name);
+    ok(w.ergebnis, 'Ergebnis fehlt'); ok(w.minute >= 1 && w.minute <= 60, 'Minute ' + w.minute);
+    if (w.ergebnis !== 'geblockt') ok(w.ziel, 'Zielpunkt fehlt bei ' + w.ergebnis);
+    if (w.ergebnis === 'alu') ok(w.alu, 'alu fehlt');
+  }
+  // alle Zonen vertreten, inkl. 7 m und Laufwege
+  const zonen = new Set(ws.map(w => SZ.Auswertung.feldZone(w.pos, w.situation)));
+  for (const z of ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m']) ok(zonen.has(z), 'Zone ' + z + ' fehlt');
+  ok(ws.filter(w => w.laufweg.length >= 2).length >= 10, 'zu wenige Laufwege');
+  ok(ws.some(w => w.ergebnis === 'tor') && ws.some(w => w.ergebnis === 'gehalten') && ws.some(w => w.ergebnis === 'vorbei'), 'Ergebnisse einseitig');
+});

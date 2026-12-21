@@ -5,6 +5,7 @@ Eigene Handball-App für Torhüter: **Wurfbildanalyse** gegnerischer Werfer aus 
 - **Design und Entscheidungen:** `docs/2026-12-21-spielzettel-design.md` (verbindlich)
 - **Bauplan:** `docs/superpowers/plans/2026-12-21-spielzettel.md`
 - **Beispieldatei (fiktive Namen):** `docs/beispiel.spielzettel.json`
+- **Musterspiel (fiktive Namen, 40 Torwürfe je Mannschaft):** `docs/musterspiel.spielzettel.json`, in der App unter **Mehr → Musterspiel laden**; erzeugt von `tools/musterspiel.ps1`
 - Farben nach den Trikots: Königsblau `#1f5fc4`, Dunkelblau `#123b73` (Kopf, Tableiste, Sechseckmuster), Gelb `#f3c62e` (Hervorhebung, Tor in der Punktewolke), Grün `#2fb457` (alles Torhüter). Hell- und Dunkelmodus folgen dem System.
 
 ## Bedienung
@@ -181,6 +182,7 @@ bash icons.sh                                                        # Icons neu
 - Vorschau im Browser: `powershell -ExecutionPolicy Bypass -File tests\serve.ps1`, dann `http://localhost:8767/` (App) oder `http://localhost:8767/tests/index.html?only=<Name>` (Einzeltest).
 - Neue Oberflächentests: Datei `tests/t-<modul>.js` anlegen und in `tests/ui.html` vor `<!--TESTS-->` eintragen; Helfer `appStart`, `klick`, `knopf`, `formAusfuellen`, `dialogWahl`, `until`.
 - `icons.sh` ruft `tools\icons.ps1`: Screenshot von `icon.html` (512 px) mit Edge headless, Verkleinerung per Canvas über den Testserver (kleine Fenster liefert Edge beschnitten).
+- `tools\musterspiel.ps1` erzeugt `docs\musterspiel.spielzettel.json` deterministisch (fester Zufallsstartwert): zwei erfundene Mannschaften mit je 9 Spielern, 80 Würfe mit Zonenverteilung LA 6, RL 8, RM 7, RR 7, RA 5, KM 5, 7 m 2, Laufwege bei etwa 40 %, Ergebnisse gewichtet. Nach Änderungen am Format neu erzeugen; der Service Worker hält die Datei offline vor.
 
 ## Veröffentlichung
 

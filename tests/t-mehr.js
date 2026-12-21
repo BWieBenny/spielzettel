@@ -137,3 +137,15 @@ test('Mehr: Sicherung einlesen (Alles ersetzen) mit doppelter Nachfrage', async 
   await p;
   eq((await SZ.DB.alleSpiele()).length, 1); eq((await SZ.DB.alleSpiele())[0].art, 'analyse');
 });
+
+test('Mehr: Musterspiel laden legt ein Spiel mit 80 Würfen und zwei Mannschaften an', async () => {
+  await appStart('#/mehr');
+  SZ.Mehr.musterspielUrl = '../docs/musterspiel.spielzettel.json'; // Testseite liegt unter /tests/
+  klick(knopf('Musterspiel laden'));
+  let spiele = []; for (let i = 0; i < 60 && spiele.length === 0; i++) { await sleep(100); spiele = await SZ.DB.alleSpiele(); }
+  eq(spiele.length, 1);
+  const [s] = spiele;
+  eq(s.ereignisse.filter(e => e.typ === 'wurf').length, 80);
+  eq((await SZ.DB.alleMannschaften()).length, 2);
+  ok(s.ereignisse.every(e => e.mannschaftId), 'mannschaftId fehlt');
+});

@@ -72,6 +72,12 @@ SZ.Mehr = (() => {
     const r = await teileDatei(obj, D.dateiname(spiele, true));
     if (r !== 'abgebrochen') toast(r === 'geteilt' ? 'Sicherung geteilt' : 'Sicherung heruntergeladen');
   }
+  async function musterspielLaden() {
+    let obj;
+    try { const r = await fetch(SZ.Mehr.musterspielUrl); if (!r.ok) throw new Error('HTTP ' + r.status); obj = await r.json(); }
+    catch (e) { toast('Musterspiel nicht ladbar (' + e.message + ') – einmal mit Netz öffnen', 4000); return null; }
+    return SZ.Spiele.einlesen(obj);
+  }
   async function sicherungEinlesen(file) {
     let obj;
     try { obj = await leseDatei(file); } catch (e) { await frage('Datei kann nicht gelesen werden:\n' + e.message, [{ text: 'OK', wert: 1 }], { abbrechen: false }); return null; }
@@ -141,6 +147,10 @@ SZ.Mehr = (() => {
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, m.name), el('div', { class: 'neben' }, (m.eigene ? 'Eigene · ' : 'Gegner · ') + m.spieler.length + ' Spieler')), el('span', { class: 'pfeil' }, '›'))) : leer('Noch keine Mannschaft. Lege deine eigene Mannschaft an, dann die Gegner.'),
       el('button', { class: 'knopf breit', on: { click: async () => { if (await neueMannschaft(ms.length === 0)) SZ.UI.neu(); } } }, 'Neue Mannschaft'));
     wrap.appendChild(liste);
+    wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Musterspiel'),
+      el('p', { class: 'hinweis' }, 'Ein erfundenes Analyse-Spiel HC Musterhausen – SV Beispieltal mit 40 Torwürfen je Mannschaft, zum Ausprobieren von Gegner-Ansicht und Spickzettel. Lässt sich unter „Spiele“ wieder löschen.'),
+      el('div', { class: 'knopf-reihe' },
+        el('button', { class: 'knopf still', on: { click: musterspielLaden } }, 'Musterspiel laden'))));
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Sicherung'),
       el('p', { class: 'hinweis' }, 'Alle Mannschaften und Spiele als eine Datei. Hebe sie regelmäßig irgendwo auf (Dateien, Cloud, Mail an dich selbst).'),
       el('div', { class: 'knopf-reihe' },
@@ -208,5 +218,5 @@ SZ.Mehr = (() => {
     SZ.UI.route('#/mehr/mannschaft/:id', seiteMannschaft, { titel: 'Mannschaft', zurueck: '#/mehr' });
   }
 
-  return { routen, teileDateien, teileDatei, leseDatei, dateiWaehlen, fuehreSpielerZusammen, sicherungTeilen, sicherungEinlesen, neueMannschaft, spielerBearbeiten, alleEntscheidungen };
+  return { routen, musterspielUrl: './docs/musterspiel.spielzettel.json', teileDateien, teileDatei, leseDatei, dateiWaehlen, musterspielLaden, fuehreSpielerZusammen, sicherungTeilen, sicherungEinlesen, neueMannschaft, spielerBearbeiten, alleEntscheidungen };
 })();

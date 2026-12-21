@@ -268,7 +268,7 @@ SZ.Live = (() => {
       el('div', { class: 'stand' }, z.eigene + ':' + z.gegner),
       el('div', { class: 'neben' }, SZ.UI.datum(spiel.datum) + ' · ' + a.gesamt.wuerfe + ' Würfe · Quote ' + SZ.UI.prozent(a.gesamt.quote) + ' · ' + a.gesamt.fehler + ' technische Fehler'),
       el('div', { html: SZ.Grafik.verlauf(a.verlauf) }),
-      el('div', { class: 'knopf-reihe' }, el('button', { class: 'knopf still', on: { click: () => SZ.UI.gehe('#/live/' + spiel.id) } }, 'Weiter erfassen'), el('button', { class: 'knopf', on: { click: () => SZ.Spiele.teile([spiel.id]) } }, 'Teilen'))));
+      el('div', { class: 'knopf-reihe' }, el('button', { class: 'knopf still', on: { click: () => SZ.UI.gehe('#/live/' + spiel.id) } }, 'Weiter erfassen'), el('button', { class: 'knopf still', on: { click: () => window.print() } }, 'Drucken'), el('button', { class: 'knopf', on: { click: () => SZ.Spiele.teile([spiel.id]) } }, 'Teilen'))));
     const posZeile = jp => D.LIVE_POSITIONEN.some(p => jp[p].wuerfe || jp[p].paraden || jp[p].gegentore) ? el('div', { class: 'neben' }, D.LIVE_POSITIONEN.filter(p => jp[p].wuerfe || jp[p].paraden || jp[p].gegentore).map(p => POS_TEXT[p] + ' ' + (jp[p].wuerfe ? jp[p].tore + '/' + jp[p].wuerfe : jp[p].paraden + '/' + (jp[p].paraden + jp[p].gegentore))).join(' · ')) : null;
     const twK = el('div', { class: 'karte auswertung-torhueter' }, el('h2', {}, 'Torhüter'));
     if (!a.torhueter.length) twK.appendChild(SZ.UI.leer('Keine Paraden oder Gegentore erfasst.'));

@@ -249,3 +249,38 @@ svg.verlauf{display:block;width:100%;height:160px}
 .endstand .stand{font-size:40px;font-weight:800}
 .auswertung .quote{font-weight:800;font-variant-numeric:tabular-nums}
 .auswertung .quote.gruen{color:var(--gruen)}
+
+/* Spickzettel / Druck */
+.druckansicht{background:#e9edf3;min-height:100vh;padding:8px 0 24px}
+.druck-knoepfe{display:flex;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 8px;position:sticky;top:0;background:var(--blau-dunkel);z-index:2}
+.druck-knoepfe .knopf{flex:1;padding:0 6px;font-size:13px}
+.druck-knoepfe .still{color:#fff}
+.druck-seite{background:#fff;color:#111;margin:10px auto;padding:14px;max-width:760px;box-shadow:0 2px 10px rgba(0,0,0,.15);break-after:page;page-break-after:always;font-size:13px}
+.druck-seite:last-child{break-after:auto;page-break-after:auto}
+.druck-kopf h1{font-size:20px;margin:0 0 2px;color:#123b73}
+.druck-kopf .neben{color:#555;margin-bottom:10px}
+.uebersicht-tabelle{width:100%;border-collapse:collapse}
+.uebersicht-tabelle th,.uebersicht-tabelle td{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left;vertical-align:middle}
+.uebersicht-tabelle th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#555}
+.uebersicht-tabelle td.zahl,.uebersicht-tabelle td.nr{text-align:right;font-variant-numeric:tabular-nums}
+.uebersicht-tabelle td.nr{font-weight:800;font-size:16px}
+.uebersicht-tabelle td.mini{width:70px;padding:2px}
+.uebersicht-tabelle td.mini svg{display:block;width:66px;height:auto;border-radius:3px}
+.uebersicht-tabelle td.notiz{font-size:11px;color:#333;max-width:180px}
+.druck-grafiken{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.druck-grafiken svg{width:100%;height:auto;border-radius:6px}
+.druck-kennzahlen{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.druck-kennzahlen .zonen-tabelle td{background:#f0f2f5;color:#111}
+.druck-kennzahlen .zonen-tabelle td.warm{background:#fbe9a6} .druck-kennzahlen .zonen-tabelle td.heiss{background:#f3c62e;font-weight:700}
+.druck-seite .legende{color:#111}
+.druck-notiz{margin-top:8px;padding:8px 10px;border-left:4px solid #f3c62e;background:#fff9e3}
+.druck-notiz p{margin:2px 0 0}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{background:#fff!important;color:#000!important}
+  .tabs,.kopf,.druck-knoepfe,.toast,.dialog-hinter,.knopf,.knopf-reihe,.auswahl-leiste{display:none!important}
+  #app,.inhalt,.druckansicht{padding:0!important;margin:0!important;background:#fff!important;max-width:none!important}
+  .druck-seite{box-shadow:none;margin:0;max-width:none;padding:6mm}
+  .karte{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+  @page{margin:12mm}
+}

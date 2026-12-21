@@ -138,3 +138,40 @@ svg.verlauf{display:block;width:100%;height:160px}
 .spieler-zeile input[type=checkbox]{width:22px;height:22px;accent-color:var(--blau);flex:none}
 .mehr .feld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dezent)}
 .mehr .feld input{min-height:44px;padding:8px 10px;border:1px solid var(--rand);border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px}
+
+/* Wurfbild-Erfassung */
+#app.vollbild .inhalt{padding:0 0 calc(8px + env(safe-area-inset-bottom))}
+.erfassung{display:flex;flex-direction:column;min-height:100vh;background:var(--bg)}
+.erfassung.blitz .tor-bereich{animation:blitz .35s ease-out}
+@keyframes blitz{0%{filter:brightness(1.6)}100%{filter:brightness(1)}}
+.erf-kopf{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;background:var(--blau-dunkel);color:#fff}
+.erf-kopf .hell{color:#fff}
+.erf-titel{flex:1;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zaehler{font-size:13px;font-weight:700;padding:3px 8px;border-radius:9px;background:var(--gelb);color:#10233f}
+.nummernleiste{display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none;background:var(--leiste);border-bottom:1px solid var(--rand)}
+.nummernleiste::-webkit-scrollbar{display:none}
+.nummer{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 8px;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--fg);font-size:22px;font-weight:800;line-height:1}
+.nummer small{font-size:10px;font-weight:500;color:var(--dezent);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nummer.aktiv{background:var(--gelb);border-color:var(--gelb);color:#10233f}
+.nummer.aktiv small{color:#10233f}
+.nummer-neu{color:var(--blau);border-style:dashed}
+.feld-zeile,.tor-zeile{display:flex;gap:6px;padding:6px 8px 0;align-items:stretch}
+.feld-bereich,.tor-bereich{flex:1;min-width:0;border-radius:12px;overflow:hidden;box-shadow:var(--schatten)}
+.feld-seite,.tor-seite{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;width:84px;flex:none}
+.feld-seite .knopf,.tor-seite .knopf{padding:0 4px;font-size:12px;min-height:44px;white-space:normal;line-height:1.1}
+.offen-markierung{fill:rgba(243,198,46,.35);stroke:var(--gelb);stroke-width:3}
+.offen-weg{stroke:var(--gelb);stroke-dasharray:none;stroke-width:4}
+.erf-feld .wurf{opacity:.55;r:4.5}
+.optionen{margin:6px 8px 0;background:var(--karte);border-radius:12px;box-shadow:var(--schatten);padding:0 10px 4px}
+.optionen-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:var(--fg);font-size:13px;text-align:left}
+.optionen-kopf .auf{color:var(--dezent);font-size:16px}
+.optionen-gruppe{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.optionen-titel{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dezent)}
+.optionen .chips{margin:0}
+.optionen .chip{min-height:34px;padding:0 10px;font-size:13px}
+.optionen .minute,.optionen .notiz{min-height:34px;padding:0 10px;border:1px solid var(--rand);border-radius:17px;background:var(--bg);color:var(--fg);font-size:14px}
+.optionen .minute{width:72px}
+.optionen .notiz{width:100%;border-radius:10px;min-height:40px}
+.erf-fuss{display:flex;gap:4px;justify-content:space-between;padding:6px 8px;margin-top:auto}
+.erf-fuss .knopf{flex:1;padding:0 6px;font-size:13px}
+.wurfliste{max-height:70vh}

@@ -1,8 +1,8 @@
 'use strict';
 // Mehr: Mannschaften, Kader, Zusammenführen, Sicherung, Dateien lesen/teilen
 async function formAusfuellen(werte, knopfText = 'Speichern') {
-  await until(() => $('.dialog form'), 1000, 'Formular');
-  const d = $('.dialog');
+  await until(() => $$('.dialog form').length, 1000, 'Formular');
+  const d = $$('.dialog').filter(x => x.querySelector('form')).pop();
   for (const [k, v] of Object.entries(werte)) {
     const inp = $(`[name=${k}]`, d); ok(inp, 'Feld ' + k);
     if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v;
@@ -12,7 +12,7 @@ async function formAusfuellen(werte, knopfText = 'Speichern') {
 }
 async function dialogWahl(text) {
   await until(() => $('.dialog'), 1000, 'Dialog');
-  klick(knopf(text, $('.dialog'))); await sleep(60);
+  klick(knopf(text, $$('.dialog').pop())); await sleep(60);
 }
 
 test('Mehr: neue Mannschaft anlegen erscheint in Liste', async () => {

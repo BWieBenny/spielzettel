@@ -1,0 +1,131 @@
+/* Spielzettel – Stil. Farben nach den Trikots: Königsblau/Gelb (Feld), Grün (Torhüter), Dunkelblau mit Sechsecken. */
+:root{
+  --blau:#1f5fc4; --blau-dunkel:#123b73; --gelb:#f3c62e; --gruen:#2fb457;
+  --bg:#eef3fa; --fg:#10233f; --karte:#ffffff; --rand:#cfd9e8; --dezent:#5b6b83; --leiste:#ffffff;
+  --tor:#f3c62e; --gehalten:#2fb457; --vorbei:#9aa7b8; --geblockt:#1f5fc4; --alu:#ff8c42; --offen:#7a8aa3;
+  --rot:#d7263d; --schatten:0 1px 3px rgba(16,35,63,.12);
+  --tab-h:58px;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d2747; --fg:#eaf0f8; --karte:#153a6b; --rand:#2a5390; --dezent:#a9b9d2; --leiste:#0f2f57; --offen:#a9b9d2; --schatten:0 1px 3px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,h3{margin:0;font-weight:700}
+a{color:var(--blau)}
+
+/* Kopf mit Sechseckmuster */
+.kopf{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:52px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;background:var(--blau-dunkel);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='48' viewBox='0 0 56 48'><path d='M14 2 L42 2 L54 24 L42 46 L14 46 L2 24 Z' fill='none' stroke='white' stroke-opacity='0.12' stroke-width='2'/></svg>")}
+.kopf h1{flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kopf .zurueck{width:44px;height:44px;margin-left:-8px;border:0;border-radius:22px;background:transparent;color:#fff;font-size:30px;line-height:1}
+.kopf .zurueck:active{background:rgba(255,255,255,.15)}
+.kopf-aktionen{display:flex;gap:6px}
+.kopf-aktionen .knopf{min-height:40px;padding:0 12px;background:rgba(255,255,255,.14);color:#fff}
+
+.inhalt{padding:12px 12px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))}
+#app.vollbild .inhalt{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* Tableiste */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--leiste);border-top:1px solid var(--rand)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;text-decoration:none;color:var(--dezent)}
+.tab.aktiv{color:var(--blau)}
+@media (prefers-color-scheme:dark){ .tab.aktiv{color:var(--gelb)} }
+.tab-symbol{width:26px;height:26px;border-radius:7px;background:currentColor;opacity:.85;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.tab-symbol.gegner{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18v12H3z' fill='none' stroke='black' stroke-width='2'/><circle cx='8' cy='10' r='1.8'/><circle cx='15' cy='13' r='1.8'/><circle cx='17' cy='9' r='1.8'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18v12H3z' fill='none' stroke='black' stroke-width='2'/><circle cx='8' cy='10' r='1.8'/><circle cx='15' cy='13' r='1.8'/><circle cx='17' cy='9' r='1.8'/></svg>")}
+.tab-symbol.live{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 7v5l3 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 7v5l3 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>")}
+.tab-symbol.spiele{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 5h16M4 10h16M4 15h16M4 20h10' stroke='black' stroke-width='2.4' stroke-linecap='round'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 5h16M4 10h16M4 15h16M4 20h10' stroke='black' stroke-width='2.4' stroke-linecap='round'/></svg>")}
+.tab-symbol.mehr{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='5' cy='12' r='2.4'/><circle cx='12' cy='12' r='2.4'/><circle cx='19' cy='12' r='2.4'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='5' cy='12' r='2.4'/><circle cx='12' cy='12' r='2.4'/><circle cx='19' cy='12' r='2.4'/></svg>")}
+
+/* Bausteine */
+.karte{background:var(--karte);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--schatten)}
+.karte h2{font-size:16px;margin-bottom:8px}
+.karte h3{font-size:14px;color:var(--dezent);margin:10px 0 4px}
+.zeile{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--rand)}
+.zeile:last-child{border-bottom:0}
+.zeile .haupt{flex:1;min-width:0}
+.zeile .titel{font-weight:600}
+.zeile .neben{font-size:13px;color:var(--dezent)}
+.zeile.tippbar{cursor:pointer}
+.zeile.tippbar:active{opacity:.7}
+.leer{padding:32px 12px;text-align:center;color:var(--dezent)}
+.leer.fehler{color:var(--rot)}
+.hinweis{font-size:13px;color:var(--dezent)}
+.warnung{background:#fff3cd;color:#664d03;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+@media (prefers-color-scheme:dark){ .warnung{background:#5a4600;color:#ffe9a8} }
+
+.knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--blau);color:#fff;font-weight:600}
+.knopf:active{filter:brightness(.9)}
+.knopf:disabled{opacity:.45}
+.knopf.still{background:transparent;color:var(--blau)}
+@media (prefers-color-scheme:dark){ .knopf.still{color:#cfe0ff} }
+.knopf.gefahr{background:var(--rot)}
+.knopf.gelb{background:var(--gelb);color:#10233f}
+.knopf.gruen{background:var(--gruen)}
+.knopf.breit{width:100%;margin-top:8px}
+.knopf.klein{min-height:36px;padding:0 10px;font-size:14px;border-radius:9px}
+.knopf-reihe{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.knopf-reihe .knopf{flex:1}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{min-height:36px;padding:0 12px;border:1px solid var(--rand);border-radius:18px;background:var(--karte);color:var(--fg);font-size:14px;white-space:nowrap}
+.chip.aktiv{background:var(--blau);border-color:var(--blau);color:#fff}
+.chip.gelb.aktiv{background:var(--gelb);border-color:var(--gelb);color:#10233f}
+.chip.gruen.aktiv{background:var(--gruen);border-color:var(--gruen);color:#fff}
+
+/* Dialoge */
+.dialog-hinter{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,15,35,.55);padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media (min-width:600px){ .dialog-hinter{align-items:center} }
+.dialog{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:var(--karte);border-radius:16px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.dialog h2{font-size:18px;margin-bottom:10px}
+.dialog-text{margin:0 0 14px;white-space:pre-wrap}
+.dialog-knoepfe{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.formular .feld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:14px;color:var(--dezent)}
+.formular .feld input:not([type=checkbox]),.formular .feld select,.formular .feld textarea{min-height:44px;padding:8px 10px;border:1px solid var(--rand);border-radius:10px;background:var(--bg);color:var(--fg);font-size:16px}
+.formular .feld.schalter{flex-direction:row;align-items:center;gap:10px;color:var(--fg);min-height:44px}
+.formular .feld.schalter input{width:24px;height:24px;accent-color:var(--blau)}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;max-width:90vw;padding:10px 16px;border-radius:12px;background:#10233f;color:#fff;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:toast-rein .2s ease-out}
+#app.vollbild ~ .toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+@keyframes toast-rein{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* SVG: Feld */
+svg.feld{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.feld-boden{fill:#2a6fd1}
+@media (prefers-color-scheme:dark){ .feld-boden{fill:#1a4f9c} }
+.torraum{fill:rgba(243,198,46,.28);stroke:#fff;stroke-width:2}
+.freiwurf{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:10 8}
+.siebenmeter,.vierlinie{stroke:#fff;stroke-width:3}
+.tor-symbol{fill:#fff}
+.laufweg{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:6 5;opacity:.85}
+.wurf{fill:var(--offen);stroke:#fff;stroke-width:1.5}
+.wurf-tor{fill:var(--tor)} .wurf-gehalten{fill:var(--gehalten)} .wurf-vorbei{fill:var(--vorbei)} .wurf-geblockt{fill:var(--geblockt)} .wurf-alu{fill:var(--alu)}
+
+/* SVG: Tor */
+svg.tor{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.tor-rand{fill:#d6dfeb}
+.tor-innen{fill:#f7f9fc}
+.tor-boden{fill:#b9c6d8}
+@media (prefers-color-scheme:dark){ .tor-rand{fill:#1a4176} .tor-innen{fill:#0f2d56} .tor-boden{fill:#153a6b} }
+.tor-rahmen{fill:none;stroke:#e8524a;stroke-width:8;stroke-linejoin:round}
+.raster{stroke:var(--dezent);stroke-width:1;stroke-dasharray:4 4;opacity:.6}
+.punkt{fill:var(--offen);stroke:#fff;stroke-width:1.5}
+.punkt .kern{fill:#fff;stroke:none}
+.punkt-tor{fill:var(--tor)} .punkt-gehalten{fill:var(--gehalten)} .punkt-vorbei{fill:var(--vorbei)} .punkt-geblockt{fill:var(--geblockt)} .punkt-alu{fill:var(--alu)}
+.punkt.finte{stroke:#10233f;stroke-width:2}
+@media (prefers-color-scheme:dark){ .punkt{stroke:#0d2747} .punkt .kern{fill:#0d2747} .punkt.finte{stroke:#fff} }
+
+/* SVG: Verlauf */
+svg.verlauf{display:block;width:100%;height:160px}
+.achse{stroke:var(--rand);stroke-width:2} .achse.halbzeit{stroke-dasharray:4 4}
+.linie-eigene{stroke:var(--blau);stroke-width:3} .linie-gegner{stroke:var(--rot);stroke-width:3}
+@media (prefers-color-scheme:dark){ .linie-eigene{stroke:var(--gelb)} }
+
+.legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dezent);margin:6px 0}
+.legende-eintrag{display:inline-flex;align-items:center;gap:4px}
+.legende-symbol{width:16px;height:16px;fill:var(--offen);stroke:#fff;stroke-width:1.5}
+.legende-eintrag.punkt-tor .legende-symbol{fill:var(--tor)} .legende-eintrag.punkt-gehalten .legende-symbol{fill:var(--gehalten)} .legende-eintrag.punkt-vorbei .legende-symbol{fill:var(--vorbei)} .legende-eintrag.punkt-geblockt .legende-symbol{fill:var(--geblockt)} .legende-eintrag.punkt-alu .legende-symbol{fill:var(--alu)}

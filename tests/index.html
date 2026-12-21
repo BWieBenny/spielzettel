@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spielzettel – Einheitentests</title>
+<style>
+body{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#111}
+#sum{font-weight:700;font-size:18px;margin-bottom:8px}
+li{margin:2px 0}.pass{color:#16743a}.fail{color:#b3261e;font-weight:600;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Spielzettel – Einheitentests</h1>
+<div id="sum">läuft …</div>
+<ol id="out"></ol>
+<script>window.__suite = 'unit'; window.SZ_TEST = true;</script>
+<script src="lib.js"></script>
+<!--SRC-->
+<!--TESTS-->
+<script src="t-geruest.js"></script>
+<script>window.addEventListener('load', () => runTests('unit'));</script>
+</body>
+</html>

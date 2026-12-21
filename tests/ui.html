@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spielzettel – Oberflächentests</title>
+<link rel="stylesheet" href="../src/app.css">
+<style>
+#testlauf{font:14px system-ui,sans-serif;margin:16px;background:#fff;color:#111;position:relative;z-index:1000}
+#sum{font-weight:700;font-size:18px;margin-bottom:8px}
+#out li{margin:2px 0}.pass{color:#16743a}.fail{color:#b3261e;font-weight:600;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="testlauf">
+<h1>Spielzettel – Oberflächentests</h1>
+<div id="sum">läuft …</div>
+<ol id="out"></ol>
+</div>
+<div id="app"></div>
+<script>window.__suite = 'ui'; window.SZ_TEST = true;</script>
+<script src="lib.js"></script>
+<!--SRC-->
+<!--TESTS-->
+<script>window.addEventListener('load', () => runTests('ui'));</script>
+</body>
+</html>

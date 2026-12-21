@@ -1985,7 +1985,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-161353' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-162019' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2163,7 +2163,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261221-161353';
+SZ.VERSION = '20261221-162019';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Icon skalieren</title></head>
+<body>
+<script>
+// Lädt ../icon-512.png, zeichnet es in der gewünschten Größe auf ein Canvas und schickt das PNG als Base64
+// an POST /ergebnis/<name> des Testservers (tests/serve.ps1); tools/icons.ps1 schreibt daraus die Datei.
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const groesse = Number(q.get('groesse') || 192), name = q.get('name') || 'icon';
+  const img = new Image();
+  img.src = '../icon-512.png?' + Date.now();
+  await img.decode();
+  const c = document.createElement('canvas'); c.width = groesse; c.height = groesse;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, groesse, groesse);
+  const b64 = c.toDataURL('image/png').split(',')[1];
+  await fetch('/ergebnis/' + name, { method: 'POST', body: b64 });
+  document.body.textContent = 'fertig ' + name;
+})();
+</script>
+</body></html>

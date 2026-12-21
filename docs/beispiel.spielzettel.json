@@ -1,0 +1,54 @@
+{
+  "format": "spielzettel",
+  "version": 1,
+  "exportiert": "2026-12-21T18:00:00.000Z",
+  "von": "Benny",
+  "sicherung": false,
+  "mannschaften": [
+    {
+      "name": "HSG Beispielhausen",
+      "eigene": false,
+      "spieler": [
+        { "nummer": 7, "name": "Max Mustermann", "torhueter": false, "position": "RL", "wurfarm": "rechts",
+          "notizen": [ { "von": "Benny", "text": "Wirft nach Finte fast immer oben links.", "geaendert": "2026-12-20T19:00:00.000Z" } ] },
+        { "nummer": 9, "name": "", "torhueter": false, "position": "LA", "wurfarm": null, "notizen": [] },
+        { "nummer": 14, "name": "Tim Beispiel", "torhueter": false, "position": "KM", "wurfarm": null, "notizen": [] }
+      ]
+    },
+    {
+      "name": "TSV Musterstadt",
+      "eigene": true,
+      "spieler": [
+        { "nummer": 1, "name": "Benny", "torhueter": true, "position": null, "wurfarm": null, "notizen": [] }
+      ]
+    }
+  ],
+  "spiele": [
+    {
+      "art": "analyse",
+      "datum": "2026-11-12",
+      "heimName": "HSG Beispielhausen",
+      "gastName": "TSV Musterstadt",
+      "saison": "2026/27",
+      "quelle": "https://example.org/video/123",
+      "von": "Benny",
+      "endstand": "27:25",
+      "notiz": "Aufzeichnung Halle, Kamera hinter dem Tor",
+      "ereignisse": [
+        { "typ": "wurf", "mannschaft": "HSG Beispielhausen", "nummer": 7, "name": "Max Mustermann",
+          "pos": { "x": 0.32, "y": 0.62 }, "ziel": { "x": 0.12, "y": 0.18 }, "alu": null,
+          "laufweg": [ { "x": 0.20, "y": 0.30 }, { "x": 0.25, "y": 0.45 }, { "x": 0.30, "y": 0.55 }, { "x": 0.32, "y": 0.62 } ],
+          "ergebnis": "tor", "wurfart": "sprung", "finte": true, "situation": null, "wurfarm": null, "halbzeit": 1, "minute": 8, "notiz": "" },
+        { "typ": "wurf", "mannschaft": "HSG Beispielhausen", "nummer": 7, "name": "Max Mustermann",
+          "pos": { "x": 0.45, "y": 0.70 }, "ziel": null, "alu": null, "laufweg": [],
+          "ergebnis": "geblockt", "wurfart": "schlag", "finte": false, "situation": "ueberzahl", "wurfarm": null, "halbzeit": 1, "minute": 21, "notiz": "" },
+        { "typ": "wurf", "mannschaft": "HSG Beispielhausen", "nummer": 9, "name": "",
+          "pos": { "x": 0.06, "y": 0.90 }, "ziel": { "x": 0.95, "y": 0.02 }, "alu": "latte", "laufweg": [],
+          "ergebnis": "alu", "wurfart": "sprung", "finte": false, "situation": null, "wurfarm": "links", "halbzeit": 2, "minute": 41, "notiz": "Zielpunkt geschätzt, Kamera verdeckt" },
+        { "typ": "wurf", "mannschaft": "HSG Beispielhausen", "nummer": 14, "name": "Tim Beispiel",
+          "pos": { "x": 0.5, "y": 0.72 }, "ziel": { "x": 0.85, "y": 0.80 }, "alu": null, "laufweg": [],
+          "ergebnis": "gehalten", "wurfart": null, "finte": false, "situation": "7m", "wurfarm": null, "halbzeit": 2, "minute": 55, "notiz": "" }
+      ]
+    }
+  ]
+}

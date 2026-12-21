@@ -19,7 +19,7 @@ SZ.Mehr = (() => {
     return 'heruntergeladen';
   }
   function teileDatei(obj, name) {
-    return teileDateien([new File([JSON.stringify(obj, null, 1)], name, { type: 'application/json' })]);
+    return SZ.Mehr.teileDateien([new File([JSON.stringify(obj, null, 1)], name, { type: 'application/json' })]);
   }
   async function leseDatei(file) {
     const text = await file.text();

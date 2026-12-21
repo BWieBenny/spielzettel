@@ -1,5 +1,5 @@
 /* Spielzettel – Service Worker: App offline startbar; index.html immer zuerst aus dem Netz, damit Updates sofort ankommen */
-const CACHE='spielzettel-20261221-155932';
+const CACHE='spielzettel-20261221-160308';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));

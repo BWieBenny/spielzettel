@@ -4,6 +4,7 @@ async function appStart(hash = '#/gegner') {
   await SZ.DB.oeffne('spielzettel-test'); await SZ.DB.leere();
   localStorage.clear();
   $$('.dialog-hinter, .toast').forEach(e => e.remove());
+  if (SZ.Spiele && SZ.Spiele.zuruecksetzen) SZ.Spiele.zuruecksetzen();
   location.hash = hash;
   await SZ.app();
   await sleep(50);

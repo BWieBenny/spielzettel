@@ -1,7 +1,7 @@
 ﻿# Spielzettel – Testlauf ohne Node/Python: lokaler Server + Edge headless.
 # Aufruf: powershell -ExecutionPolicy Bypass -File tools\test.ps1 [-Suite unit|ui|alle]
 #   alle (Vorgabe) = unit + ui.
-param([ValidateSet('unit', 'ui', 'alle')][string]$Suite = 'alle', [int]$Port = 8767)
+param([ValidateSet('unit', 'ui', 'alle')][string]$Suite = 'alle', [int]$Port = 8768)
 $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
 $root = Split-Path -Parent $PSScriptRoot
@@ -25,7 +25,7 @@ $up = $false
 for ($i = 0; $i -lt 50 -and -not $up; $i++) {
   try { Invoke-WebRequest -UseBasicParsing "http://localhost:$Port/tests/lib.js" -TimeoutSec 2 | Out-Null; $up = $true } catch { Start-Sleep -Milliseconds 200 }
 }
-if (-not $up) { Write-Output 'Server startet nicht'; Stop-Process -Id $server.Id -Force; exit 1 }
+if (-not $up) { Write-Output "Server startet nicht (Port $Port belegt?)"; Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue; exit 1 }
 
 $failedTotal = 0
 foreach ($s in $suites) {
@@ -45,5 +45,5 @@ foreach ($s in $suites) {
   $failedTotal += [int]$r.failed
   try { Remove-Item -Recurse -Force $prof -ErrorAction Stop } catch {}
 }
-Stop-Process -Id $server.Id -Force
+Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
 if ($failedTotal -gt 0) { exit 1 } else { exit 0 }

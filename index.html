@@ -853,7 +853,7 @@ SZ.UI = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261221-154636';
+SZ.VERSION = '20261221-154712';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

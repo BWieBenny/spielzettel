@@ -13,7 +13,7 @@ powershell -ExecutionPolicy Bypass -File tools\test.ps1              # Einheiten
 powershell -ExecutionPolicy Bypass -File tools\test.ps1 -Suite unit  # nur Einheitentests
 ```
 
-- `tools\test.ps1` startet `tests\serve.ps1` auf Port 8767 und öffnet die Testseiten in Edge headless; das Ergebnis kommt per `POST /ergebnis/<suite>` zurück.
+- `tools\test.ps1` startet `tests\serve.ps1` auf Port 8768 (die Vorschau „spielzettel“ nutzt 8767) und öffnet die Testseiten in Edge headless; das Ergebnis kommt per `POST /ergebnis/<suite>` zurück.
 - Vorschau im Browser: `powershell -ExecutionPolicy Bypass -File tests\serve.ps1`, dann `http://localhost:8767/` (App) oder `http://localhost:8767/tests/index.html?only=<Name>` (Einzeltest).
 
 ## Dateiformat

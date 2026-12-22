@@ -216,7 +216,8 @@ test('pruefeDatei: Musterspiel ist das echte Spiel vom 19.12.2026 – gültig, 9
   deep(r.fehler, []); eq(r.ok, true);
   eq(m.mannschaften.length, 2); eq(m.spiele.length, 1);
   const [s] = m.spiele;
-  eq(s.art, 'analyse'); eq(s.datum, '2026-12-19'); eq(s.heimName, 'HSG Schönbuch'); eq(s.endstand, '27:26');
+  eq(s.art, 'analyse'); eq(s.datum, '2026-12-19'); eq(s.heimName, 'HSG Schönbuch'); eq(s.gastName, 'HC Schmiden'); eq(s.endstand, '27:26');
+  ok(m.mannschaften.some(t => t.name === 'HC Schmiden'), 'Gegner heißt HC Schmiden');
   ok(!/token|https?:/.test(s.quelle || ''), 'Videolink darf nicht im Repo stehen: ' + s.quelle);
   const ws = s.ereignisse.filter(e => e.typ === 'wurf');
   eq(ws.length, 93);

@@ -202,11 +202,24 @@ svg.verlauf{display:block;width:100%;height:160px}
 /* Gegner / Vorbereitung */
 .filter-gruppe{margin-bottom:4px}
 .filter .chips.scroll::-webkit-scrollbar{display:none}
+.filter-kopfzeile{display:flex;align-items:center;gap:6px}
+.filter-kopf{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:var(--fg);font-size:16px;font-weight:700;text-align:left}
+.filter-kopf .hinweis{font-weight:400}
+.filter-kopf .auf{margin-left:auto;color:var(--dezent);font-size:16px}
+.filter.offen .filter-kopfzeile{margin-bottom:6px}
+.filter-loeschen{flex:none}
+.kz-kacheln{display:flex;gap:6px;margin-top:4px}
+.kz-kachel{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.15}
+.kz-kachel b{font-size:16px}
+.kz-kachel small{font-size:10px;color:var(--dezent);text-transform:uppercase;letter-spacing:.03em}
+.ansicht-umschalter{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg);margin:6px 0 2px}
+.ansicht-umschalter .chip{flex:1;border:0;background:transparent;color:var(--dezent);border-radius:9px}
+.ansicht-umschalter .chip.aktiv{background:var(--karte);color:var(--fg);font-weight:700;box-shadow:var(--schatten)}
 .werfer-zeile{border-bottom:1px solid var(--rand)}
 .werfer-zeile:last-child{border-bottom:0}
-.werfer-kopf{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 0;cursor:pointer}
+.werfer-kopf{display:flex;align-items:center;gap:10px;min-height:76px;padding:6px 0;cursor:pointer}
 .werfer-kopf:active{opacity:.7}
-.mini-tor{width:76px;flex:none;border-radius:6px;overflow:hidden}
+.mini-tor{width:96px;flex:none;border-radius:6px;overflow:hidden}
 .mini-tor svg .punkt{stroke-width:1}
 .werferkarte{padding:4px 0 12px}
 .karte-tor,.karte-feld{border-radius:12px;overflow:hidden;box-shadow:var(--schatten);margin:6px 0}
@@ -847,11 +860,13 @@ SZ.Grafik = (() => {
     return s + '</svg>';
   }
 
-  function legende(art) {
+  // nur: optional Liste vorkommender Werte ('offen' bzw. 'keine' für fehlende Angabe); ohne nur = alle Einträge
+  function legende(art, nur = null) {
     const B = SZ.Daten.BESCHRIFTUNG;
     const mini = inner => `<svg viewBox="-10 -10 20 20" class="legende-symbol">${inner}</svg>`;
-    if (art === 'wurfart') return '<div class="legende">' + SZ.Daten.WURFARTEN.map(w => `<span class="legende-eintrag form-${w}">${mini(form(w))} ${esc(B[w])}</span>`).join('') + `<span class="legende-eintrag">${mini('<circle r="7"/>')} ohne Angabe</span></div>`;
-    return '<div class="legende">' + SZ.Daten.ERGEBNISSE.map(e => `<span class="legende-eintrag punkt-${e}">${mini('<circle r="7"/>')} ${esc(B[e])}</span>`).join('') + `<span class="legende-eintrag punkt-offen">${mini('<circle r="7"/>')} offen</span></div>`;
+    const zeige = v => !nur || nur.includes(v);
+    if (art === 'wurfart') return '<div class="legende">' + SZ.Daten.WURFARTEN.filter(zeige).map(w => `<span class="legende-eintrag form-${w}">${mini(form(w))} ${esc(B[w])}</span>`).join('') + (zeige('keine') ? `<span class="legende-eintrag">${mini('<circle r="7"/>')} ohne Angabe</span>` : '') + '</div>';
+    return '<div class="legende">' + SZ.Daten.ERGEBNISSE.filter(zeige).map(e => `<span class="legende-eintrag punkt-${e}">${mini('<circle r="7"/>')} ${esc(B[e])}</span>`).join('') + (zeige('offen') ? `<span class="legende-eintrag punkt-offen">${mini('<circle r="7"/>')} offen</span>` : '') + '</div>';
   }
 
   return { FELD, TOR, PXM, feld, tor, verlauf, legende, feldZuSvg, svgZuFeld, torZuSvg, svgZuTor, form };
@@ -1335,14 +1350,22 @@ SZ.Gegner = (() => {
     wrap.appendChild(sa);
 
     // Filter
-    const fi = el('div', { class: 'karte filter' }, el('h2', {}, 'Filter'));
+    // Zugeklappt, damit die Werfer sofort sichtbar sind; der Kopf zählt aktive Filter.
+    const aktiv = Object.values(filter).reduce((a, x) => a + x.length, 0);
+    const fiOffen = !!filterZustand[id + ':filterOffen'];
+    const fi = el('div', { class: 'karte filter' + (fiOffen ? ' offen' : '') },
+      el('div', { class: 'filter-kopfzeile' },
+        el('button', { class: 'filter-kopf', 'aria-expanded': fiOffen ? 'true' : 'false', on: { click: () => { filterZustand[id + ':filterOffen'] = !fiOffen; neu(); } } },
+          el('span', { class: 'titel' }, 'Filter'), aktiv ? el('span', { class: 'marke' }, aktiv + ' aktiv') : el('span', { class: 'hinweis' }, 'alle Würfe'), el('span', { class: 'auf' }, fiOffen ? '▾' : '▸')),
+        aktiv ? el('button', { class: 'knopf klein still filter-loeschen', 'aria-label': 'Filter löschen', on: { click: () => { for (const k of Object.keys(filter)) filter[k] = []; neu(); } } }, '✕ löschen') : null));
     const gruppe = (titel, werte, feld, text) => fi.appendChild(el('div', { class: 'filter-gruppe' }, el('span', { class: 'optionen-titel' }, titel), el('div', { class: 'chips scroll' }, werte.map(v => el('button', { class: 'chip' + (filter[feld].includes(v) ? ' aktiv' : ''), on: { click: () => { filter[feld] = filter[feld].includes(v) ? filter[feld].filter(x => x !== v) : filter[feld].concat([v]); neu(); } } }, text ? text(v) : D.BESCHRIFTUNG[v])))));
-    gruppe('Ergebnis', D.ERGEBNISSE, 'ergebnis');
-    gruppe('Situation', D.SITUATIONEN, 'situation');
-    gruppe('Wurfart', D.WURFARTEN, 'wurfart');
-    gruppe('Halbzeit', [1, 2], 'halbzeit', h => h + '. HZ');
-    gruppe('Wurfposition', ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m'], 'zone', z => D.BESCHRIFTUNG[z] || z);
-    if (Object.values(filter).some(a => a.length)) fi.appendChild(el('button', { class: 'knopf klein still', on: { click: () => { for (const k of Object.keys(filter)) filter[k] = []; neu(); } } }, 'Filter löschen'));
+    if (fiOffen) {
+      gruppe('Ergebnis', D.ERGEBNISSE, 'ergebnis');
+      gruppe('Situation', D.SITUATIONEN, 'situation');
+      gruppe('Wurfart', D.WURFARTEN, 'wurfart');
+      gruppe('Halbzeit', [1, 2], 'halbzeit', h => h + '. HZ');
+      gruppe('Wurfposition', ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m'], 'zone', z => D.BESCHRIFTUNG[z] || z);
+    }
     wrap.appendChild(fi);
 
     // Werferliste
@@ -1356,9 +1379,13 @@ SZ.Gegner = (() => {
       zeile.appendChild(el('div', { class: 'werfer-kopf', on: { click: () => { offen = istOffen ? null : (w.spielerId || 'nr:' + w.nummer); filterZustand[id + ':offen'] = offen; neu(); } } },
         el('div', { class: 'mini-tor', html: G.tor({ wuerfe: w.wuerfe }) }),
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : ''), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
-          el('div', { class: 'neben' }, w.bild.anzahl + ' W · ' + w.bild.tore + ' T · ' + SZ.UI.prozent(w.bild.quote) + (hauptZone(w.bild) ? ' · meist ' + hauptZone(w.bild) : ''))),
+          el('div', { class: 'kz-kacheln' },
+            el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.anzahl)), el('small', {}, w.bild.anzahl === 1 ? 'Wurf' : 'Würfe')),
+            el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.tore)), el('small', {}, w.bild.tore === 1 ? 'Tor' : 'Tore')),
+            el('span', { class: 'kz-kachel' }, el('b', {}, SZ.UI.prozent(w.bild.quote)), el('small', {}, 'Quote'))),
+          hauptZone(w.bild) ? el('div', { class: 'neben' }, 'meist ' + hauptZone(w.bild)) : null),
         el('span', { class: 'pfeil' }, istOffen ? '▾' : '›')));
-      if (istOffen) zeile.appendChild(werferkarte(m, sp, w, gewaehlte()));
+      if (istOffen) zeile.appendChild(werferkarte(m, sp, w, gewaehlte(), { ansicht: filterZustand[id + ':ansicht'] || 'tor', onAnsicht: a => { filterZustand[id + ':ansicht'] = a; neu(); } }));
       liste.appendChild(zeile);
     }
     wrap.appendChild(liste);
@@ -1374,19 +1401,31 @@ SZ.Gegner = (() => {
     return best ? ZONEN_NAMEN[best] + ' (' + bild.zonenProzent[best] + ' %)' : null;
   }
 
-  function werferkarte(m, sp, w, spiele) {
+  // ansicht 'tor' (Punktewolke) oder 'feld' (Wurfpositionen mit Laufwegen); onAnsicht meldet den Wechsel an die Seite
+  function werferkarte(m, sp, w, spiele, { ansicht = 'tor', onAnsicht = null } = {}) {
     const b = w.bild;
     const k = el('div', { class: 'werferkarte' });
-    const torDiv = el('div', { class: 'karte-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) });
-    torDiv.addEventListener('click', e => {
-      const p = e.target.closest('.punkt'); if (!p) return;
+    const punktInfo = e => {
+      const p = e.target.closest('.punkt, .wurf'); if (!p) return;
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
       toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
-    });
-    k.appendChild(torDiv);
-    k.appendChild(el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }));
-    k.appendChild(el('div', { class: 'karte-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) }));
+    };
+    if (onAnsicht) k.appendChild(el('div', { class: 'ansicht-umschalter', role: 'tablist' },
+      el('button', { class: 'chip' + (ansicht === 'tor' ? ' aktiv' : ''), on: { click: () => onAnsicht('tor') } }, 'Tor'),
+      el('button', { class: 'chip' + (ansicht === 'feld' ? ' aktiv' : ''), on: { click: () => onAnsicht('feld') } }, 'Feld')));
+    const vorhanden = { ergebnis: w.wuerfe.map(x => x.ergebnis || 'offen'), wurfart: w.wuerfe.map(x => x.wurfart || 'keine') };
+    if (ansicht === 'feld') {
+      const feldDiv = el('div', { class: 'karte-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) });
+      feldDiv.addEventListener('click', punktInfo);
+      k.appendChild(feldDiv);
+      k.appendChild(el('div', { html: G.legende('ergebnis', vorhanden.ergebnis) }));
+    } else {
+      const torDiv = el('div', { class: 'karte-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) });
+      torDiv.addEventListener('click', punktInfo);
+      k.appendChild(torDiv);
+      k.appendChild(el('div', { html: G.legende('ergebnis', vorhanden.ergebnis) + G.legende('wurfart', vorhanden.wurfart) }));
+    }
     // Kennzahlen
     const zt = el('table', { class: 'zonen-tabelle' });
     for (const reihe of [['ol', 'om', 'or'], ['ml', 'mm', 'mr'], ['ul', 'um', 'ur']]) zt.appendChild(el('tr', {}, reihe.map(z => el('td', { class: b.zonenProzent[z] >= 34 ? 'heiss' : b.zonenProzent[z] >= 20 ? 'warm' : '', title: ZONEN_NAMEN[z] }, b.zonenProzent[z] + ' %'))));
@@ -2021,7 +2060,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-084032' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-084434' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2210,7 +2249,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261222-084032';
+SZ.VERSION = '20261222-084434';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

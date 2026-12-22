@@ -185,11 +185,24 @@ svg.verlauf{display:block;width:100%;height:160px}
 /* Gegner / Vorbereitung */
 .filter-gruppe{margin-bottom:4px}
 .filter .chips.scroll::-webkit-scrollbar{display:none}
+.filter-kopfzeile{display:flex;align-items:center;gap:6px}
+.filter-kopf{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:0;border:0;background:transparent;color:var(--fg);font-size:16px;font-weight:700;text-align:left}
+.filter-kopf .hinweis{font-weight:400}
+.filter-kopf .auf{margin-left:auto;color:var(--dezent);font-size:16px}
+.filter.offen .filter-kopfzeile{margin-bottom:6px}
+.filter-loeschen{flex:none}
+.kz-kacheln{display:flex;gap:6px;margin-top:4px}
+.kz-kachel{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:4px 6px;border-radius:8px;background:var(--bg);font-variant-numeric:tabular-nums;line-height:1.15}
+.kz-kachel b{font-size:16px}
+.kz-kachel small{font-size:10px;color:var(--dezent);text-transform:uppercase;letter-spacing:.03em}
+.ansicht-umschalter{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--bg);margin:6px 0 2px}
+.ansicht-umschalter .chip{flex:1;border:0;background:transparent;color:var(--dezent);border-radius:9px}
+.ansicht-umschalter .chip.aktiv{background:var(--karte);color:var(--fg);font-weight:700;box-shadow:var(--schatten)}
 .werfer-zeile{border-bottom:1px solid var(--rand)}
 .werfer-zeile:last-child{border-bottom:0}
-.werfer-kopf{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 0;cursor:pointer}
+.werfer-kopf{display:flex;align-items:center;gap:10px;min-height:76px;padding:6px 0;cursor:pointer}
 .werfer-kopf:active{opacity:.7}
-.mini-tor{width:76px;flex:none;border-radius:6px;overflow:hidden}
+.mini-tor{width:96px;flex:none;border-radius:6px;overflow:hidden}
 .mini-tor svg .punkt{stroke-width:1}
 .werferkarte{padding:4px 0 12px}
 .karte-tor,.karte-feld{border-radius:12px;overflow:hidden;box-shadow:var(--schatten);margin:6px 0}

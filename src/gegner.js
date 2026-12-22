@@ -57,14 +57,22 @@ SZ.Gegner = (() => {
     wrap.appendChild(sa);
 
     // Filter
-    const fi = el('div', { class: 'karte filter' }, el('h2', {}, 'Filter'));
+    // Zugeklappt, damit die Werfer sofort sichtbar sind; der Kopf zählt aktive Filter.
+    const aktiv = Object.values(filter).reduce((a, x) => a + x.length, 0);
+    const fiOffen = !!filterZustand[id + ':filterOffen'];
+    const fi = el('div', { class: 'karte filter' + (fiOffen ? ' offen' : '') },
+      el('div', { class: 'filter-kopfzeile' },
+        el('button', { class: 'filter-kopf', 'aria-expanded': fiOffen ? 'true' : 'false', on: { click: () => { filterZustand[id + ':filterOffen'] = !fiOffen; neu(); } } },
+          el('span', { class: 'titel' }, 'Filter'), aktiv ? el('span', { class: 'marke' }, aktiv + ' aktiv') : el('span', { class: 'hinweis' }, 'alle Würfe'), el('span', { class: 'auf' }, fiOffen ? '▾' : '▸')),
+        aktiv ? el('button', { class: 'knopf klein still filter-loeschen', 'aria-label': 'Filter löschen', on: { click: () => { for (const k of Object.keys(filter)) filter[k] = []; neu(); } } }, '✕ löschen') : null));
     const gruppe = (titel, werte, feld, text) => fi.appendChild(el('div', { class: 'filter-gruppe' }, el('span', { class: 'optionen-titel' }, titel), el('div', { class: 'chips scroll' }, werte.map(v => el('button', { class: 'chip' + (filter[feld].includes(v) ? ' aktiv' : ''), on: { click: () => { filter[feld] = filter[feld].includes(v) ? filter[feld].filter(x => x !== v) : filter[feld].concat([v]); neu(); } } }, text ? text(v) : D.BESCHRIFTUNG[v])))));
-    gruppe('Ergebnis', D.ERGEBNISSE, 'ergebnis');
-    gruppe('Situation', D.SITUATIONEN, 'situation');
-    gruppe('Wurfart', D.WURFARTEN, 'wurfart');
-    gruppe('Halbzeit', [1, 2], 'halbzeit', h => h + '. HZ');
-    gruppe('Wurfposition', ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m'], 'zone', z => D.BESCHRIFTUNG[z] || z);
-    if (Object.values(filter).some(a => a.length)) fi.appendChild(el('button', { class: 'knopf klein still', on: { click: () => { for (const k of Object.keys(filter)) filter[k] = []; neu(); } } }, 'Filter löschen'));
+    if (fiOffen) {
+      gruppe('Ergebnis', D.ERGEBNISSE, 'ergebnis');
+      gruppe('Situation', D.SITUATIONEN, 'situation');
+      gruppe('Wurfart', D.WURFARTEN, 'wurfart');
+      gruppe('Halbzeit', [1, 2], 'halbzeit', h => h + '. HZ');
+      gruppe('Wurfposition', ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m'], 'zone', z => D.BESCHRIFTUNG[z] || z);
+    }
     wrap.appendChild(fi);
 
     // Werferliste
@@ -78,9 +86,13 @@ SZ.Gegner = (() => {
       zeile.appendChild(el('div', { class: 'werfer-kopf', on: { click: () => { offen = istOffen ? null : (w.spielerId || 'nr:' + w.nummer); filterZustand[id + ':offen'] = offen; neu(); } } },
         el('div', { class: 'mini-tor', html: G.tor({ wuerfe: w.wuerfe }) }),
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : ''), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
-          el('div', { class: 'neben' }, w.bild.anzahl + ' W · ' + w.bild.tore + ' T · ' + SZ.UI.prozent(w.bild.quote) + (hauptZone(w.bild) ? ' · meist ' + hauptZone(w.bild) : ''))),
+          el('div', { class: 'kz-kacheln' },
+            el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.anzahl)), el('small', {}, w.bild.anzahl === 1 ? 'Wurf' : 'Würfe')),
+            el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.tore)), el('small', {}, w.bild.tore === 1 ? 'Tor' : 'Tore')),
+            el('span', { class: 'kz-kachel' }, el('b', {}, SZ.UI.prozent(w.bild.quote)), el('small', {}, 'Quote'))),
+          hauptZone(w.bild) ? el('div', { class: 'neben' }, 'meist ' + hauptZone(w.bild)) : null),
         el('span', { class: 'pfeil' }, istOffen ? '▾' : '›')));
-      if (istOffen) zeile.appendChild(werferkarte(m, sp, w, gewaehlte()));
+      if (istOffen) zeile.appendChild(werferkarte(m, sp, w, gewaehlte(), { ansicht: filterZustand[id + ':ansicht'] || 'tor', onAnsicht: a => { filterZustand[id + ':ansicht'] = a; neu(); } }));
       liste.appendChild(zeile);
     }
     wrap.appendChild(liste);
@@ -96,19 +108,31 @@ SZ.Gegner = (() => {
     return best ? ZONEN_NAMEN[best] + ' (' + bild.zonenProzent[best] + ' %)' : null;
   }
 
-  function werferkarte(m, sp, w, spiele) {
+  // ansicht 'tor' (Punktewolke) oder 'feld' (Wurfpositionen mit Laufwegen); onAnsicht meldet den Wechsel an die Seite
+  function werferkarte(m, sp, w, spiele, { ansicht = 'tor', onAnsicht = null } = {}) {
     const b = w.bild;
     const k = el('div', { class: 'werferkarte' });
-    const torDiv = el('div', { class: 'karte-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) });
-    torDiv.addEventListener('click', e => {
-      const p = e.target.closest('.punkt'); if (!p) return;
+    const punktInfo = e => {
+      const p = e.target.closest('.punkt, .wurf'); if (!p) return;
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
       toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
-    });
-    k.appendChild(torDiv);
-    k.appendChild(el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }));
-    k.appendChild(el('div', { class: 'karte-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) }));
+    };
+    if (onAnsicht) k.appendChild(el('div', { class: 'ansicht-umschalter', role: 'tablist' },
+      el('button', { class: 'chip' + (ansicht === 'tor' ? ' aktiv' : ''), on: { click: () => onAnsicht('tor') } }, 'Tor'),
+      el('button', { class: 'chip' + (ansicht === 'feld' ? ' aktiv' : ''), on: { click: () => onAnsicht('feld') } }, 'Feld')));
+    const vorhanden = { ergebnis: w.wuerfe.map(x => x.ergebnis || 'offen'), wurfart: w.wuerfe.map(x => x.wurfart || 'keine') };
+    if (ansicht === 'feld') {
+      const feldDiv = el('div', { class: 'karte-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) });
+      feldDiv.addEventListener('click', punktInfo);
+      k.appendChild(feldDiv);
+      k.appendChild(el('div', { html: G.legende('ergebnis', vorhanden.ergebnis) }));
+    } else {
+      const torDiv = el('div', { class: 'karte-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) });
+      torDiv.addEventListener('click', punktInfo);
+      k.appendChild(torDiv);
+      k.appendChild(el('div', { html: G.legende('ergebnis', vorhanden.ergebnis) + G.legende('wurfart', vorhanden.wurfart) }));
+    }
     // Kennzahlen
     const zt = el('table', { class: 'zonen-tabelle' });
     for (const reihe of [['ol', 'om', 'or'], ['ml', 'mm', 'mr'], ['ul', 'um', 'ur']]) zt.appendChild(el('tr', {}, reihe.map(z => el('td', { class: b.zonenProzent[z] >= 34 ? 'heiss' : b.zonenProzent[z] >= 20 ? 'warm' : '', title: ZONEN_NAMEN[z] }, b.zonenProzent[z] + ' %'))));

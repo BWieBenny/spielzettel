@@ -82,11 +82,13 @@ SZ.Grafik = (() => {
     return s + '</svg>';
   }
 
-  function legende(art) {
+  // nur: optional Liste vorkommender Werte ('offen' bzw. 'keine' für fehlende Angabe); ohne nur = alle Einträge
+  function legende(art, nur = null) {
     const B = SZ.Daten.BESCHRIFTUNG;
     const mini = inner => `<svg viewBox="-10 -10 20 20" class="legende-symbol">${inner}</svg>`;
-    if (art === 'wurfart') return '<div class="legende">' + SZ.Daten.WURFARTEN.map(w => `<span class="legende-eintrag form-${w}">${mini(form(w))} ${esc(B[w])}</span>`).join('') + `<span class="legende-eintrag">${mini('<circle r="7"/>')} ohne Angabe</span></div>`;
-    return '<div class="legende">' + SZ.Daten.ERGEBNISSE.map(e => `<span class="legende-eintrag punkt-${e}">${mini('<circle r="7"/>')} ${esc(B[e])}</span>`).join('') + `<span class="legende-eintrag punkt-offen">${mini('<circle r="7"/>')} offen</span></div>`;
+    const zeige = v => !nur || nur.includes(v);
+    if (art === 'wurfart') return '<div class="legende">' + SZ.Daten.WURFARTEN.filter(zeige).map(w => `<span class="legende-eintrag form-${w}">${mini(form(w))} ${esc(B[w])}</span>`).join('') + (zeige('keine') ? `<span class="legende-eintrag">${mini('<circle r="7"/>')} ohne Angabe</span>` : '') + '</div>';
+    return '<div class="legende">' + SZ.Daten.ERGEBNISSE.filter(zeige).map(e => `<span class="legende-eintrag punkt-${e}">${mini('<circle r="7"/>')} ${esc(B[e])}</span>`).join('') + (zeige('offen') ? `<span class="legende-eintrag punkt-offen">${mini('<circle r="7"/>')} offen</span>` : '') + '</div>';
   }
 
   return { FELD, TOR, PXM, feld, tor, verlauf, legende, feldZuSvg, svgZuFeld, torZuSvg, svgZuTor, form };

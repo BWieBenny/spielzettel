@@ -30,7 +30,7 @@ test('Gegner: Seite zeigt Werfer sortiert nach Würfen', async () => {
   SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
   const zeilen = $$('.werfer-zeile');
   eq(zeilen.length, 2); eq(zeilen[0].dataset.nummer, '7'); eq(zeilen[1].dataset.nummer, '9');
-  ok(zeilen[0].textContent.includes('4 W'), zeilen[0].textContent); ok(zeilen[0].textContent.includes('50 %'), 'Quote');
+  ok(zeilen[0].textContent.includes('4') && zeilen[0].textContent.includes('Würfe'), zeilen[0].textContent); ok(zeilen[0].textContent.includes('50 %'), 'Quote');
   ok($('.werfer-zeile svg.tor'), 'Mini-Tor');
 });
 
@@ -39,10 +39,10 @@ test('Gegner: Spiel abwählen halbiert Würfe des Werfers', async () => {
   SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
   const chip = $$('.spielauswahl .chip').find(c => c.textContent.includes('26.11.'));
   klick(chip); await sleep(100);
-  ok(werferZeile(7).textContent.includes('2 W'), werferZeile(7).textContent);
+  ok(werferZeile(7).querySelector('.kz-kachel').textContent.includes('2'), werferZeile(7).textContent);
   deep(SZ.DB.einstellung('gegner.' + g.id + '.spiele').length, 1);
   klick($$('.spielauswahl .chip').find(c => c.textContent.includes('26.11.'))); await sleep(100);
-  ok(werferZeile(7).textContent.includes('4 W'), 'wieder alle');
+  ok(werferZeile(7).querySelector('.kz-kachel').textContent.includes('4'), 'wieder alle');
 });
 
 test('Gegner: Filter ergebnis=tor reduziert Punkte im Tor', async () => {
@@ -50,6 +50,7 @@ test('Gegner: Filter ergebnis=tor reduziert Punkte im Tor', async () => {
   SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
   klick(werferZeile(7).querySelector('.werfer-kopf')); await sleep(100);
   const vorher = $$('.werferkarte svg.tor .punkt').length; eq(vorher, 4);
+  klick($('.filter .filter-kopf')); await sleep(80);
   klick($$('.filter .chip').find(c => c.textContent.trim() === 'Tor')); await sleep(120); // Karte bleibt offen
   eq($$('.werferkarte svg.tor .punkt').length, 2);
 });
@@ -60,7 +61,8 @@ test('Gegner: Werferkarte zeigt Zonenprozent-Tabelle mit 9 Zellen', async () => 
   klick(werferZeile(7).querySelector('.werfer-kopf')); await sleep(100);
   const k = $('.werferkarte'); ok(k, 'Karte offen');
   eq($$('.zonen-tabelle td', k).length, 9);
-  ok(k.textContent.includes('50 %'), 'ol: 2 von 4 mit Zielpunkt (vorbei zählt als daneben)'); ok(k.querySelector('svg.feld'), 'Feld mit Positionen');
+  ok(k.textContent.includes('50 %'), 'ol: 2 von 4 mit Zielpunkt (vorbei zählt als daneben)');
+  klick(knopf('Feld', $('.ansicht-umschalter', k))); await sleep(100); ok($('.werferkarte svg.feld'), 'Feld mit Positionen');
   ok(k.textContent.includes('Finte'), 'Finten-Anteil');
 });
 
@@ -107,4 +109,43 @@ test('Gegner: Neuer Gegner anlegen über die Liste', async () => {
   await formAusfuellen({ name: 'TV Neuling' });
   await until(() => $$('.gegner-zeile').some(z => z.textContent.includes('TV Neuling')), 1000, 'Zeile');
   eq((await SZ.DB.alleMannschaften())[0].eigene, false);
+});
+
+test('Gegner: Filter sind zugeklappt, Kopf öffnet sie und zählt aktive Filter', async () => {
+  const { g } = await gegnerStart();
+  SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
+  eq($$('.filter .filter-gruppe').length, 0, 'zugeklappt');
+  ok($$('.werfer-zeile').length === 2, 'Werfer sofort sichtbar');
+  klick($('.filter .filter-kopf')); await sleep(100);
+  ok($$('.filter .filter-gruppe').length >= 5, 'Gruppen offen');
+  klick($$('.filter .chip').find(c => c.textContent.trim() === 'Tor')); await sleep(120);
+  ok($('.filter .filter-kopf').textContent.includes('1 aktiv'), $('.filter .filter-kopf').textContent);
+  ok(werferZeile(7).querySelector('.kz-kachel').textContent.includes('2'), 'Filter wirkt auf die Werferliste');
+  klick($('.filter .filter-kopf')); await sleep(100);
+  eq($$('.filter .filter-gruppe').length, 0, 'wieder zu'); ok($('.filter .filter-kopf').textContent.includes('1 aktiv'), 'Zähler bleibt');
+  klick($('.filter .filter-loeschen')); await sleep(100);
+  ok(!$('.filter .filter-kopf').textContent.includes('aktiv'), 'gelöscht');
+});
+
+test('Gegner: Werferzeile zeigt drei Zahlenkacheln (Würfe, Tore, Quote)', async () => {
+  const { g } = await gegnerStart();
+  SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
+  const k = $$('.kz-kachel', werferZeile(7)); eq(k.length, 3);
+  ok(k[0].textContent.includes('4'), 'Würfe'); ok(k[1].textContent.includes('2'), 'Tore'); ok(k[2].textContent.includes('50 %'), 'Quote');
+  ok(werferZeile(7).getBoundingClientRect().height >= 60, 'Zeile hoch genug');
+});
+
+test('Gegner: Werferkarte mit Umschalter Tor/Feld, Legende nur mit vorkommenden Werten', async () => {
+  const { g } = await gegnerStart();
+  SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
+  klick(werferZeile(7).querySelector('.werfer-kopf')); await sleep(100);
+  const k = $('.werferkarte');
+  ok($('.ansicht-umschalter', k), 'Umschalter'); ok($('.karte-tor', k), 'Tor zuerst'); eq($('.karte-feld', k), null, 'Feld noch nicht');
+  const leg = $$('.legende', k).map(l => l.textContent).join(' ');
+  ok(/Tor/.test(leg) && /gehalten/i.test(leg) && /vorbei/i.test(leg), leg);
+  ok(!leg.includes('Pfosten/Latte') && !leg.includes('geblockt') && !leg.includes('Dreher'), 'nur vorkommende: ' + leg);
+  klick(knopf('Feld', $('.ansicht-umschalter', k))); await sleep(100);
+  const k2 = $('.werferkarte');
+  ok($('.karte-feld', k2), 'Feld sichtbar'); eq($('.karte-tor', k2), null, 'Tor ausgeblendet');
+  ok(k2.querySelector('.ansicht-umschalter .chip.aktiv').textContent.trim() === 'Feld');
 });

@@ -20,21 +20,21 @@ Vier Reiter unten: **Gegner**, **Live**, **Spiele**, **Mehr**.
 ### Gegner analysieren (Video läuft am Laptop)
 1. **Gegner → Neue Analyse**: Datum, Gegner (oder „Neuer Gegner“), optional zweite Mannschaft (wenn du beide Seiten erfasst), Videolink, Saison → **Erfassung starten**.
 2. Erfassungsbildschirm (Vollbild, drei Tipps je Wurf):
-   - **Nummer** oben antippen (das **+** legt einen neuen Spieler mit Nummer und Name an).
-   - **Feld**: Tipp = Wurfposition; **Wisch** = Laufweg, der Wurf ist am Ende des Wischs. „7 m“ und „Gegenstoß“ setzen feste Position und Situation.
-   - **Tor**: Tipp = Zielpunkt. Der graue Rand um das Tor ist „vorbei“; ein Tipp auf den roten Rahmen ist Pfosten/Latte. „geblockt“ und „nicht erkennbar“ speichern den Wurf ohne Zielpunkt.
-   - Jeder Wurf wird sofort gespeichert. Die Leiste „Letzter Wurf“ klappt die optionalen Angaben auf: Ergebnis, Wurfart, Finte, Wurfarm, Situation, Halbzeit/Minute, Torhüter, Notiz.
+   - **Nummer** oben antippen (Kachel mit Nummer, Kurzname und der Zahl seiner Würfe in diesem Spiel; das **+** legt einen neuen Spieler mit Nummer und Name an).
+   - **Feld**: Tipp = Wurfposition; **Wisch** = Laufweg, der Wurf ist am Ende des Wischs. „7 m“ und „Gegenstoß“ daneben setzen feste Position und Situation.
+   - **Tor** (volle Breite): Tipp = Zielpunkt, der neue Punkt poppt kurz auf. Der graue Rand um das Tor ist „vorbei“; ein Tipp auf den roten Rahmen ist Pfosten/Latte. „geblockt“ und „nicht erkennbar“ unter dem Tor speichern den Wurf ohne Zielpunkt.
+   - Jeder Wurf wird sofort gespeichert. Die Leiste „Letzter Wurf“ direkt über dem Fuß klappt die optionalen Angaben auf: Ergebnis, Wurfart, Finte, Wurfarm, Situation, Halbzeit/Minute, Torhüter, Notiz.
    - **Rückgängig** entfernt den letzten Wurf, **Liste** zeigt alle Würfe (ändern, löschen), **Werfer:** schaltet die werfende Mannschaft um, **Fertig** führt zur Vorbereitung.
-3. **Gegner → Mannschaft**: Vorbereitungsansicht. Oben die Spiele dieses Gegners (an- und abwählbar, Auswahl bleibt gespeichert), darunter Filter (Ergebnis, Situation, Wurfart, Halbzeit, Wurfposition), dann die Werfer sortiert nach Anzahl der Würfe mit Mini-Tor. Antippen öffnet die **Werferkarte**: Punktewolke (Farbe = Ergebnis, Form = Wurfart, Ring = Finte), Feld mit Positionen und Laufwegen, Zielbereich-Prozente (3×3), Wurfarten, Finten-Anteil, Situationen, Wurfarm, Notizen. Tipp auf einen Punkt zeigt Spiel, Minute und Details.
+3. **Gegner → Mannschaft**: Vorbereitungsansicht. Oben die Spiele dieses Gegners (an- und abwählbar, Auswahl bleibt gespeichert), darunter die zugeklappte Zeile **Filter** (antippen öffnet Ergebnis, Situation, Wurfart, Halbzeit, Wurfposition; die Zeile zeigt „n aktiv“ und „✕ löschen“, aktive Filter wirken auch zugeklappt und im Spickzettel), dann die Werfer sortiert nach Anzahl der Würfe mit Mini-Tor und den Kacheln Würfe / Tore / Quote. Antippen öffnet die **Werferkarte** mit Umschalter **Tor** (Punktewolke: Farbe = Ergebnis, Form = Wurfart, Ring = Finte) / **Feld** (Positionen und Laufwege); die Legende nennt nur, was vorkommt. Darunter Zielbereich-Prozente (3×3), Wurfarten, Finten-Anteil, Situationen, Wurfarm, Notizen. Tipp auf einen Punkt zeigt Spiel, Minute und Details.
 4. **Spickzettel**: Druckansicht mit Übersichtsseite (alle Werfer) und einer Seite je Werfer. „Drucken / Als PDF“ nutzt den Druckdialog des Geräts, „Als Bild teilen“ erzeugt je Seite ein PNG fürs Teilen-Menü (z. B. an den Kollegen, der keine App hat).
 
 ### Live-Statistik (eigenes Spiel, eine Person erfasst)
-1. **Live → Neues Spiel**: Gegner, Datum → **Weiter** → Kader ankreuzen (alle vorgewählt, Torhüter grün, der erste gewählte beginnt im Tor) → **Spiel starten**.
+1. **Live → Neues Spiel**: Gegner, Datum, Schalter **Heimspiel** (aus = auswärts, dann steht der Gegner links im Spielstand) → **Weiter** → Kader ankreuzen (alle vorgewählt, Torhüter grün) und unten **Im Tor zu Beginn** wählen → **Spiel starten**.
 2. Erfassungsbildschirm: oben Spielstand, Halbzeit, Uhr (**Start/Pause**; Tipp auf die Uhr stellt sie), **2. Halbzeit** setzt die Uhr auf 30:00.
-   - Grüner Block: **Parade**, **Gegentor**, **Wechsel** (Torhüter) für den, der gerade im Tor steht.
-   - Kacheln der Feldspieler: Tipp öffnet die Aktionsleiste mit **Tor, gehalten, vorbei, Pfosten, geblockt, Fehler, 2 min, gelb, rot**. Die Kachel zeigt Tore/Würfe, Fehler, Zeitstrafen, Karten.
+   - Grüner Block: große Knöpfe **Parade** und **Gegentor** sowie **Wechsel** (Torhüter) für den, der gerade im Tor steht, mit seinen Paraden, Gegentoren und Quote.
+   - Drei Kacheln je Reihe für die Feldspieler: Tipp öffnet die Aktionsleiste mit **Tor, gehalten, vorbei, Pfosten, geblockt, Fehler, 2 min, gelb, rot**. Die Kachel zeigt Tore/Würfe, Fehler, Zeitstrafen, Karten.
    - Nach Wurf, Parade oder Gegentor erscheinen drei Sekunden lang Positions-Chips (Außen, Rückraum, Kreis, 7 m, Gegenstoß); antippen ist optional.
-   - **Rückgängig** und **Ereignisse** (Liste mit Löschen) unten, **Fertig** öffnet den Spielbericht.
+   - Zeile **Zuletzt** über dem Fuß zeigt die letzte Aktion; **Ändern** öffnet Ergebnis, Position, anderen Spieler oder Löschen. Dasselbe **Ändern** gibt es in der **Ereignisse**-Liste; **Rückgängig** entfernt die letzte Aktion, **Fertig** öffnet den Spielbericht.
 3. **Spielbericht**: Endstand, Verlauf, Torhüter mit Quote (Paraden ÷ (Paraden + Gegentore)) und Aufteilung nach Position, Feldspieler mit Wurfquote, Fehlern, Strafen. **Drucken** nutzt den Druckdialog, **Teilen** die Datei, **Weiter erfassen** geht zurück.
 
 ### Spiele (Datenbank) und Austausch
@@ -44,7 +44,7 @@ Vier Reiter unten: **Gegner**, **Live**, **Spiele**, **Mehr**.
 - Beim Einlesen fragt die App nur, wenn etwas unklar ist: gleiches Spiel schon vorhanden (**Ersetzen / Beide behalten / Überspringen**), Mannschaft nicht eindeutig (Kandidaten oder **Neu anlegen**).
 
 ### Mehr
-Kurzname, Mannschaften und Kader (Spieler anlegen, bearbeiten, zwei Einträge **zusammenführen**, wenn dieselbe Person doppelt ist), **Sicherung teilen** (alle Daten in einer Datei) und **Sicherung einlesen** (Hinzufügen oder alles ersetzen), Speicherstatus.
+Kurzname, **Darstellung** (System / Hell / Dunkel; Spickzettel bleiben immer hell), Mannschaften und Kader (Spieler anlegen, bearbeiten, zwei Einträge **zusammenführen**, wenn dieselbe Person doppelt ist), **Sicherung teilen** (alle Daten in einer Datei) und **Sicherung einlesen** (Hinzufügen oder alles ersetzen), Speicherstatus.
 
 ## Aufbau
 
@@ -199,7 +199,12 @@ Installation auf dem iPhone: Seite in Safari öffnen → Teilen → „Zum Home-
 - **Ergebnis aus dem Rahmen ableiten:** Tipp auf den Torrahmen (±10 Einheiten) setzt `alu` und `ergebnis: "alu"`; Tipp außerhalb des Tors setzt `vorbei`; innerhalb bleibt das Ergebnis offen, bis es in der Leiste gesetzt wird (ein Tipp weniger je Wurf). Ein anderes Ergebnis in der Leiste löscht `alu` wieder; die Chips „Pfosten links/rechts“ und „Latte“ setzen beides und schieben den Zielpunkt auf den Rahmen.
 - **Werfer nachträglich änderbar:** Die Leiste „Letzter Wurf“ bietet die Nummern der werfenden Mannschaft; ein falsch getippter Werfer kostet keinen neuen Wurf.
 - **Scrollposition bleibt** bei Aktionen auf derselben Seite (Filterchip, Werferkarte auf/zu); nur ein Routenwechsel springt nach oben.
-- **Tippflächen:** Chips, kleine Knöpfe und die Uhr sind mindestens 44 px hoch (Test in `tests/t-ui.js`).
+- **Tippflächen:** Chips, kleine Knöpfe und die Uhr sind mindestens 44 px hoch (Test in `tests/t-ui.js`); Nummernkacheln 60 px, Live-Kacheln mindestens 84 px, Parade/Gegentor 56 px.
+- **Darstellung** (22.12.2026): `html[data-theme=hell|dunkel]` erzwingt ein Theme, ohne Attribut gilt das Gerät; gespeichert als `sz.theme`, ein Inline-Skript vor dem CSS setzt das Attribut, damit nichts flackert. Alle themeabhängigen Farben sind Variablen; der Dunkel-Block steht in `app.css` zweimal (Medienabfrage und `data-theme`), beide gleich halten. `.druck-seite` setzt alle Variablen auf hell, deshalb sind Druck und PNG im Dunkelmodus hell.
+- **Einblenden nur beim Routenwechsel:** `main.inhalt` bekommt die Klasse `wechsel` nur bei neuem Hash, `neu()` auf derselben Seite blendet nicht (sonst flackert jeder Filterchip). `prefers-reduced-motion` schaltet Animationen ab.
+- **Vibration beim Wurf** nur, wo `navigator.vibrate` existiert (Android); iPhone-Web-Apps können nicht vibrieren, dort bleibt das Aufpoppen des Punkts die Rückmeldung.
+- **Heim/Auswärts** (`spiel.ort`, optional): auswärts steht der Gegner links in Spielstand und Namen (Handball-Konvention Heim:Gast); intern bleibt `eigene:gegner`. Ältere Spiele ohne `ort` gelten als Heimspiel.
+- **Filter zugeklappt** gemerkt je Gegner im Speicher der Sitzung (`filterZustand`), Werte wirken unabhängig vom Auf-/Zuzustand.
 - **Service Worker wartet höchstens 3 s** auf das Netz, dann startet die App aus dem Cache; die Netzantwort füllt den Cache im Hintergrund.
 - **Bild-Export zweistufig:** erst alle PNGs erzeugen, dann teilt ein eigener Tipp „Jetzt teilen“ (iOS verlangt die Nutzeraktion direkt vor dem Teilen-Menü).
 - **„Fertig“ im Live-Spiel pausiert die Uhr.**

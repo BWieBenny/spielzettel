@@ -178,3 +178,18 @@ test('Spiele: leere Liste zeigt Hinweis mit Knopf „Musterspiel laden“', asyn
   await appStart('#/spiele');
   const l = $('.spiele .leer'); ok(l, 'Leer-Hinweis'); ok(knopf('Musterspiel laden', l), 'Knopf im Hinweis');
 });
+
+test('Mehr: Musterspiel laden nimmt eingebettete Daten, wenn die Datei nicht erreichbar ist (Einzeldatei ohne Server)', async () => {
+  await appStart('#/mehr');
+  const alteUrl = SZ.Mehr.musterspielUrl;
+  SZ.Mehr.musterspielUrl = '../docs/gibt-es-nicht.json';
+  const daten = await (await fetch('../docs/beispiel.spielzettel.json')).json();
+  const tag = document.createElement('script'); tag.type = 'application/json'; tag.id = 'musterspiel-daten'; tag.textContent = JSON.stringify(daten);
+  document.head.appendChild(tag);
+  try {
+    klick(knopf('Musterspiel laden'));
+    let spiele = []; for (let i = 0; i < 60 && spiele.length === 0; i++) { await sleep(100); spiele = await SZ.DB.alleSpiele(); }
+    eq(spiele.length, daten.spiele.length);
+    eq(spiele.reduce((n, s) => n + s.ereignisse.length, 0), daten.spiele.reduce((n, s) => n + s.ereignisse.length, 0));
+  } finally { tag.parentNode.removeChild(tag); SZ.Mehr.musterspielUrl = alteUrl; }
+});

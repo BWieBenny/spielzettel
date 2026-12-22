@@ -5,7 +5,7 @@ Eigene Handball-App für Torhüter: **Wurfbildanalyse** gegnerischer Werfer aus 
 - **Design und Entscheidungen:** `docs/2026-12-21-spielzettel-design.md` (verbindlich)
 - **Bauplan:** `docs/superpowers/plans/2026-12-21-spielzettel.md`
 - **Beispieldatei (fiktive Namen):** `docs/beispiel.spielzettel.json`
-- **Musterspiel (echtes Spiel HSG Schönbuch – HC Schmiden vom 19.12.2026, 93 Torwürfe, nur Rückennummern, keine Spielernamen):** `docs/musterspiel.spielzettel.json`, in der App unter **Mehr → Musterspiel laden**; aus der Videoanalyse vom 22.12.2026 (Bennys Entscheidung, Rohdaten lagen nur im Sitzungs-Scratchpad)
+- **Musterspiel (echtes Spiel HSG Schönbuch – HC Schmiden vom 19.12.2026, 93 Torwürfe, nur Rückennummern, keine Spielernamen):** `docs/musterspiel.spielzettel.json`, in der App unter **Mehr → Musterspiel laden**; aus der Videoanalyse vom 22.12.2026 (Bennys Entscheidung, Rohdaten lagen nur im Sitzungs-Scratchpad). `build.sh` bettet die Datei zusätzlich in `index.html` ein (`<script type="application/json" id="musterspiel-daten">`), damit der Knopf auch in der Einzeldatei ohne Server funktioniert; die Datei aus `docs/` bleibt Rückfall und Quelle
 - Farben nach den Trikots: Königsblau `#1f5fc4`, Dunkelblau `#123b73` (Kopf, Tableiste, Sechseckmuster), Gelb `#f3c62e` (Hervorhebung, Tor in der Punktewolke), Grün `#2fb457` (alles Torhüter). Hell- und Dunkelmodus folgen dem System.
 
 ## Bedienung

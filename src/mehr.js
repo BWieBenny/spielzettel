@@ -72,10 +72,18 @@ SZ.Mehr = (() => {
     const r = await teileDatei(obj, D.dateiname(spiele, true));
     if (r !== 'abgebrochen') toast(r === 'geteilt' ? 'Sicherung geteilt' : 'Sicherung heruntergeladen');
   }
+  // Musterspiel: zuerst die von build.sh in index.html eingebettete Fassung (läuft auch als Einzeldatei ohne Server), sonst die Datei aus docs/
+  function musterspielEingebettet() {
+    const tag = document.getElementById('musterspiel-daten');
+    if (!tag) return null;
+    try { return JSON.parse(tag.textContent); } catch (e) { return null; }
+  }
   async function musterspielLaden() {
-    let obj;
-    try { const r = await fetch(SZ.Mehr.musterspielUrl); if (!r.ok) throw new Error('HTTP ' + r.status); obj = await r.json(); }
-    catch (e) { toast('Musterspiel nicht ladbar (' + e.message + ') – einmal mit Netz öffnen', 4000); return null; }
+    let obj = musterspielEingebettet();
+    if (!obj) {
+      try { const r = await fetch(SZ.Mehr.musterspielUrl); if (!r.ok) throw new Error('HTTP ' + r.status); obj = await r.json(); }
+      catch (e) { toast('Musterspiel nicht ladbar (' + e.message + ') – einmal mit Netz öffnen', 4000); return null; }
+    }
     return SZ.Spiele.einlesen(obj);
   }
   async function sicherungEinlesen(file) {

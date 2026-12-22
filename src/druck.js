@@ -22,7 +22,7 @@ SZ.Druck = (() => {
     const tabelle = el('table', { class: 'uebersicht-tabelle' }, el('thead', {}, el('tr', {}, ['Nr.', 'Name', 'Würfe', 'Tore', 'Quote', 'Tor', 'Meist', 'Notiz'].map(t => el('th', {}, t)))),
       el('tbody', {}, ueb.map(w => {
         const sp = gegner.spieler.find(s => s.id === w.spielerId);
-        return el('tr', {}, el('td', { class: 'nr' }, String(w.nummer)), el('td', {}, (w.name || '') + (sp && sp.position ? ' (' + sp.position + ')' : '') + (sp && sp.wurfarm === 'links' ? ' L' : '')), el('td', { class: 'zahl' }, String(w.bild.anzahl)), el('td', { class: 'zahl' }, String(w.bild.tore)), el('td', { class: 'zahl' }, SZ.UI.prozent(w.bild.quote)), el('td', { class: 'mini', html: G.tor({ wuerfe: w.wuerfe }) }), el('td', {}, SZ.Gegner.hauptZone(w.bild) || '–'), el('td', { class: 'notiz' }, notizText(sp).slice(0, 90)));
+        return el('tr', {}, el('td', { class: 'nr' }, w.nummer == null ? '–' : String(w.nummer)), el('td', {}, (w.name || '') + (sp && sp.position ? ' (' + sp.position + ')' : '') + (sp && sp.wurfarm === 'links' ? ' L' : '')), el('td', { class: 'zahl' }, String(w.bild.anzahl)), el('td', { class: 'zahl' }, String(w.bild.tore)), el('td', { class: 'zahl' }, SZ.UI.prozent(w.bild.quote)), el('td', { class: 'mini', html: G.tor({ wuerfe: w.wuerfe }) }), el('td', {}, SZ.Gegner.hauptZone(w.bild) || '–'), el('td', { class: 'notiz' }, notizText(sp).slice(0, 90)));
       })));
     wrap.appendChild(el('section', { class: 'druck-seite uebersicht' }, kopfzeile(), ueb.length ? tabelle : SZ.UI.leer('Keine Würfe für diese Auswahl.'), el('div', { html: G.legende('ergebnis') })));
     // Je Werfer eine Seite
@@ -33,7 +33,7 @@ SZ.Druck = (() => {
       for (const reihe of [['ol', 'om', 'or'], ['ml', 'mm', 'mr'], ['ul', 'um', 'ur']]) zt.appendChild(el('tr', {}, reihe.map(z => el('td', { class: b.zonenProzent[z] >= 34 ? 'heiss' : b.zonenProzent[z] >= 20 ? 'warm' : '' }, b.zonenProzent[z] + ' %'))));
       const anteile = (obj, gesamt) => Object.entries(obj).filter(([, n]) => n).sort((a, c) => c[1] - a[1]).map(([k, n]) => (D.BESCHRIFTUNG[k] || k) + ' ' + Math.round(n / gesamt * 100) + ' %').join(', ') || '–';
       wrap.appendChild(el('section', { class: 'druck-seite werfer' },
-        el('div', { class: 'druck-kopf' }, el('h1', {}, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + (sp && sp.position ? ' · ' + (D.BESCHRIFTUNG[sp.position] || sp.position) : '') + (sp && sp.wurfarm ? ' · ' + D.BESCHRIFTUNG[sp.wurfarm] : '')), el('div', { class: 'neben' }, gegner.name + ' · ' + b.anzahl + ' Würfe · ' + b.tore + ' Tore · Quote ' + SZ.UI.prozent(b.quote) + (b.ohneZiel ? ' · ' + b.ohneZiel + ' ohne Zielpunkt' : ''))),
+        el('div', { class: 'druck-kopf' }, el('h1', {}, SZ.UI.werferName(w) + (sp && sp.position ? ' · ' + (D.BESCHRIFTUNG[sp.position] || sp.position) : '') + (sp && sp.wurfarm ? ' · ' + D.BESCHRIFTUNG[sp.wurfarm] : '')), el('div', { class: 'neben' }, gegner.name + ' · ' + b.anzahl + ' Würfe · ' + b.tore + ' Tore · Quote ' + SZ.UI.prozent(b.quote) + (b.ohneZiel ? ' · ' + b.ohneZiel + ' ohne Zielpunkt' : ''))),
         el('div', { class: 'druck-grafiken' }, el('div', { class: 'druck-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) }), el('div', { class: 'druck-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) })),
         el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }),
         el('div', { class: 'druck-kennzahlen' },

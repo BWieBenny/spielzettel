@@ -86,7 +86,7 @@ SZ.Gegner = (() => {
       const zeile = el('div', { class: 'werfer-zeile' + (istOffen ? ' offen' : ''), data: { nummer: w.nummer } });
       zeile.appendChild(el('div', { class: 'werfer-kopf', on: { click: () => { offen = istOffen ? null : (w.spielerId || 'nr:' + w.nummer); filterZustand[id + ':offen'] = offen; neu(); } } },
         el('div', { class: 'mini-tor', html: G.tor({ wuerfe: w.wuerfe }) }),
-        el('div', { class: 'haupt' }, el('div', { class: 'titel' }, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : ''), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
+        el('div', { class: 'haupt' }, el('div', { class: 'titel' }, SZ.UI.werferName(w), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
           el('div', { class: 'kz-kacheln' },
             el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.anzahl)), el('small', {}, w.bild.anzahl === 1 ? 'Wurf' : 'Würfe')),
             el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.tore)), el('small', {}, w.bild.tore === 1 ? 'Tor' : 'Tore')),

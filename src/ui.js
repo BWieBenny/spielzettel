@@ -173,6 +173,8 @@ SZ.UI = (() => {
   }
   const heute = () => new Date().toISOString().slice(0, 10);
   const prozent = q => Math.round((q || 0) * 100) + ' %';
+  // Anzeigename eines Werfers: „Nr. 7 Max“; ohne lesbare Rückennummer (z. B. aus einer Videoanalyse) „Ohne Nummer“
+  const werferName = w => (w.nummer == null ? 'Ohne Nummer' : 'Nr. ' + w.nummer) + (w.name ? ' ' + w.name : '');
 
-  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, TABS };
+  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, werferName, TABS };
 })();

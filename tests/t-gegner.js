@@ -149,3 +149,14 @@ test('Gegner: Werferkarte mit Umschalter Tor/Feld, Legende nur mit vorkommenden 
   ok($('.karte-feld', k2), 'Feld sichtbar'); eq($('.karte-tor', k2), null, 'Tor ausgeblendet');
   ok(k2.querySelector('.ansicht-umschalter .chip.aktiv').textContent.trim() === 'Feld');
 });
+
+test('Gegner: Würfe ohne Rückennummer heißen „Ohne Nummer“, nicht „Nr. null“', async () => {
+  const { g } = await gegnerStart();
+  const a3 = SZ.Daten.neuesSpiel({ art: 'analyse', datum: '2026-12-19', heimId: g.id, heimName: g.name });
+  a3.ereignisse = [SZ.Daten.neuerWurf({ mannschaftId: g.id, spielerId: null, nummer: null, name: '', pos: { x: 0.5, y: 0.5 }, ziel: { x: 0.5, y: 0.5 }, ergebnis: 'tor' })];
+  await SZ.DB.speichereSpiel(a3);
+  SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
+  const titel = $$('.werfer-zeile').map(x => x.querySelector('.titel').textContent);
+  ok(titel.some(t => t.startsWith('Ohne Nummer')), 'Zeile „Ohne Nummer“: ' + titel.join('|'));
+  ok(!$$('.werfer-zeile').some(x => x.textContent.includes('null')), 'kein „null“ sichtbar');
+});

@@ -190,7 +190,7 @@ SZ.Analyse = (() => {
       optionen.innerHTML = '';
       const w = st.letzter;
       const kopfzeile = el('button', { class: 'optionen-kopf', on: { click: () => { st.optionenOffen = !st.optionenOffen; zeichneOptionen(); } } },
-        el('span', {}, w ? 'Letzter Wurf: Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + ' · ' + beschreibe(w) : 'Noch kein Wurf'),
+        el('span', {}, w ? 'Letzter Wurf: ' + SZ.UI.werferName(w) + ' · ' + beschreibe(w) : 'Noch kein Wurf'),
         el('span', { class: 'auf' }, st.optionenOffen ? '▾' : '▸'));
       optionen.appendChild(kopfzeile);
       if (!st.optionenOffen || !w) return;
@@ -227,7 +227,7 @@ SZ.Analyse = (() => {
       ws.slice().reverse().forEach((w, i) => {
         const m = ms.find(x => x.id === w.mannschaftId);
         inhalt.appendChild(el('div', { class: 'zeile wurf-zeile' },
-          el('div', { class: 'haupt' }, el('div', { class: 'titel' }, '#' + (ws.length - i) + ' Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + (m && m !== heim ? ' (' + m.name + ')' : '')), el('div', { class: 'neben' }, beschreibe(w) + (w.halbzeit ? ' · ' + w.halbzeit + '. HZ' + (w.minute != null ? ' ' + w.minute + "'" : '') : ''))),
+          el('div', { class: 'haupt' }, el('div', { class: 'titel' }, '#' + (ws.length - i) + ' ' + SZ.UI.werferName(w) + (m && m !== heim ? ' (' + m.name + ')' : '')), el('div', { class: 'neben' }, beschreibe(w) + (w.halbzeit ? ' · ' + w.halbzeit + '. HZ' + (w.minute != null ? ' ' + w.minute + "'" : '') : ''))),
           el('button', { class: 'knopf klein still', on: { click: () => { st.letzter = w; st.optionenOffen = true; dlg.schliessen(); zeichneOptionen(); optionen.scrollIntoView({ block: 'nearest' }); } } }, 'Ändern'),
           el('button', { class: 'knopf klein still gefahr-text loeschen', 'aria-label': 'Wurf löschen', on: { click: async () => {
             const ok = await frage('Diesen Wurf löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }]);

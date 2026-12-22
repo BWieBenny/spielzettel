@@ -1082,8 +1082,10 @@ SZ.UI = (() => {
   }
   const heute = () => new Date().toISOString().slice(0, 10);
   const prozent = q => Math.round((q || 0) * 100) + ' %';
+  // Anzeigename eines Werfers: „Nr. 7 Max“; ohne lesbare Rückennummer (z. B. aus einer Videoanalyse) „Ohne Nummer“
+  const werferName = w => (w.nummer == null ? 'Ohne Nummer' : 'Nr. ' + w.nummer) + (w.name ? ' ' + w.name : '');
 
-  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, TABS };
+  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, werferName, TABS };
 })();
 </script>
 <script>
@@ -1279,7 +1281,7 @@ SZ.Analyse = (() => {
       optionen.innerHTML = '';
       const w = st.letzter;
       const kopfzeile = el('button', { class: 'optionen-kopf', on: { click: () => { st.optionenOffen = !st.optionenOffen; zeichneOptionen(); } } },
-        el('span', {}, w ? 'Letzter Wurf: Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + ' · ' + beschreibe(w) : 'Noch kein Wurf'),
+        el('span', {}, w ? 'Letzter Wurf: ' + SZ.UI.werferName(w) + ' · ' + beschreibe(w) : 'Noch kein Wurf'),
         el('span', { class: 'auf' }, st.optionenOffen ? '▾' : '▸'));
       optionen.appendChild(kopfzeile);
       if (!st.optionenOffen || !w) return;
@@ -1316,7 +1318,7 @@ SZ.Analyse = (() => {
       ws.slice().reverse().forEach((w, i) => {
         const m = ms.find(x => x.id === w.mannschaftId);
         inhalt.appendChild(el('div', { class: 'zeile wurf-zeile' },
-          el('div', { class: 'haupt' }, el('div', { class: 'titel' }, '#' + (ws.length - i) + ' Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + (m && m !== heim ? ' (' + m.name + ')' : '')), el('div', { class: 'neben' }, beschreibe(w) + (w.halbzeit ? ' · ' + w.halbzeit + '. HZ' + (w.minute != null ? ' ' + w.minute + "'" : '') : ''))),
+          el('div', { class: 'haupt' }, el('div', { class: 'titel' }, '#' + (ws.length - i) + ' ' + SZ.UI.werferName(w) + (m && m !== heim ? ' (' + m.name + ')' : '')), el('div', { class: 'neben' }, beschreibe(w) + (w.halbzeit ? ' · ' + w.halbzeit + '. HZ' + (w.minute != null ? ' ' + w.minute + "'" : '') : ''))),
           el('button', { class: 'knopf klein still', on: { click: () => { st.letzter = w; st.optionenOffen = true; dlg.schliessen(); zeichneOptionen(); optionen.scrollIntoView({ block: 'nearest' }); } } }, 'Ändern'),
           el('button', { class: 'knopf klein still gefahr-text loeschen', 'aria-label': 'Wurf löschen', on: { click: async () => {
             const ok = await frage('Diesen Wurf löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }]);
@@ -1430,7 +1432,7 @@ SZ.Gegner = (() => {
       const zeile = el('div', { class: 'werfer-zeile' + (istOffen ? ' offen' : ''), data: { nummer: w.nummer } });
       zeile.appendChild(el('div', { class: 'werfer-kopf', on: { click: () => { offen = istOffen ? null : (w.spielerId || 'nr:' + w.nummer); filterZustand[id + ':offen'] = offen; neu(); } } },
         el('div', { class: 'mini-tor', html: G.tor({ wuerfe: w.wuerfe }) }),
-        el('div', { class: 'haupt' }, el('div', { class: 'titel' }, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : ''), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
+        el('div', { class: 'haupt' }, el('div', { class: 'titel' }, SZ.UI.werferName(w), sp && sp.position ? el('span', { class: 'marke' }, sp.position) : null, sp && sp.wurfarm === 'links' ? el('span', { class: 'marke gelb' }, 'L') : null),
           el('div', { class: 'kz-kacheln' },
             el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.anzahl)), el('small', {}, w.bild.anzahl === 1 ? 'Wurf' : 'Würfe')),
             el('span', { class: 'kz-kachel' }, el('b', {}, String(w.bild.tore)), el('small', {}, w.bild.tore === 1 ? 'Tor' : 'Tore')),
@@ -2162,7 +2164,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-113842' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-114428' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2246,7 +2248,7 @@ SZ.Druck = (() => {
     const tabelle = el('table', { class: 'uebersicht-tabelle' }, el('thead', {}, el('tr', {}, ['Nr.', 'Name', 'Würfe', 'Tore', 'Quote', 'Tor', 'Meist', 'Notiz'].map(t => el('th', {}, t)))),
       el('tbody', {}, ueb.map(w => {
         const sp = gegner.spieler.find(s => s.id === w.spielerId);
-        return el('tr', {}, el('td', { class: 'nr' }, String(w.nummer)), el('td', {}, (w.name || '') + (sp && sp.position ? ' (' + sp.position + ')' : '') + (sp && sp.wurfarm === 'links' ? ' L' : '')), el('td', { class: 'zahl' }, String(w.bild.anzahl)), el('td', { class: 'zahl' }, String(w.bild.tore)), el('td', { class: 'zahl' }, SZ.UI.prozent(w.bild.quote)), el('td', { class: 'mini', html: G.tor({ wuerfe: w.wuerfe }) }), el('td', {}, SZ.Gegner.hauptZone(w.bild) || '–'), el('td', { class: 'notiz' }, notizText(sp).slice(0, 90)));
+        return el('tr', {}, el('td', { class: 'nr' }, w.nummer == null ? '–' : String(w.nummer)), el('td', {}, (w.name || '') + (sp && sp.position ? ' (' + sp.position + ')' : '') + (sp && sp.wurfarm === 'links' ? ' L' : '')), el('td', { class: 'zahl' }, String(w.bild.anzahl)), el('td', { class: 'zahl' }, String(w.bild.tore)), el('td', { class: 'zahl' }, SZ.UI.prozent(w.bild.quote)), el('td', { class: 'mini', html: G.tor({ wuerfe: w.wuerfe }) }), el('td', {}, SZ.Gegner.hauptZone(w.bild) || '–'), el('td', { class: 'notiz' }, notizText(sp).slice(0, 90)));
       })));
     wrap.appendChild(el('section', { class: 'druck-seite uebersicht' }, kopfzeile(), ueb.length ? tabelle : SZ.UI.leer('Keine Würfe für diese Auswahl.'), el('div', { html: G.legende('ergebnis') })));
     // Je Werfer eine Seite
@@ -2257,7 +2259,7 @@ SZ.Druck = (() => {
       for (const reihe of [['ol', 'om', 'or'], ['ml', 'mm', 'mr'], ['ul', 'um', 'ur']]) zt.appendChild(el('tr', {}, reihe.map(z => el('td', { class: b.zonenProzent[z] >= 34 ? 'heiss' : b.zonenProzent[z] >= 20 ? 'warm' : '' }, b.zonenProzent[z] + ' %'))));
       const anteile = (obj, gesamt) => Object.entries(obj).filter(([, n]) => n).sort((a, c) => c[1] - a[1]).map(([k, n]) => (D.BESCHRIFTUNG[k] || k) + ' ' + Math.round(n / gesamt * 100) + ' %').join(', ') || '–';
       wrap.appendChild(el('section', { class: 'druck-seite werfer' },
-        el('div', { class: 'druck-kopf' }, el('h1', {}, 'Nr. ' + w.nummer + (w.name ? ' ' + w.name : '') + (sp && sp.position ? ' · ' + (D.BESCHRIFTUNG[sp.position] || sp.position) : '') + (sp && sp.wurfarm ? ' · ' + D.BESCHRIFTUNG[sp.wurfarm] : '')), el('div', { class: 'neben' }, gegner.name + ' · ' + b.anzahl + ' Würfe · ' + b.tore + ' Tore · Quote ' + SZ.UI.prozent(b.quote) + (b.ohneZiel ? ' · ' + b.ohneZiel + ' ohne Zielpunkt' : ''))),
+        el('div', { class: 'druck-kopf' }, el('h1', {}, SZ.UI.werferName(w) + (sp && sp.position ? ' · ' + (D.BESCHRIFTUNG[sp.position] || sp.position) : '') + (sp && sp.wurfarm ? ' · ' + D.BESCHRIFTUNG[sp.wurfarm] : '')), el('div', { class: 'neben' }, gegner.name + ' · ' + b.anzahl + ' Würfe · ' + b.tore + ' Tore · Quote ' + SZ.UI.prozent(b.quote) + (b.ohneZiel ? ' · ' + b.ohneZiel + ' ohne Zielpunkt' : ''))),
         el('div', { class: 'druck-grafiken' }, el('div', { class: 'druck-tor', html: G.tor({ wuerfe: w.wuerfe, raster: true }) }), el('div', { class: 'druck-feld', html: G.feld({ wuerfe: w.wuerfe, laufwege: true }) })),
         el('div', { html: G.legende('ergebnis') + G.legende('wurfart') }),
         el('div', { class: 'druck-kennzahlen' },
@@ -2351,7 +2353,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261222-113842';
+SZ.VERSION = '20261222-114428';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

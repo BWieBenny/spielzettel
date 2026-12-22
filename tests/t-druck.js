@@ -77,3 +77,13 @@ test('Druck: „Als Bild teilen“ erzeugt die Bilder und teilt erst auf „Jetz
     eq(gefangen.length, 1); eq(gefangen[0].length, 3); ok(gefangen[0][0].name.endsWith('.png'));
   } finally { SZ.Mehr.teileDateien = alt; }
 });
+
+test('Druck: Werferseite ohne Rückennummer trägt „Ohne Nummer“ statt „Nr. null“', async () => {
+  const { g, a } = await druckDaten();
+  a.ereignisse.push(SZ.Daten.neuerWurf({ mannschaftId: g.id, spielerId: null, nummer: null, name: '', pos: { x: 0.5, y: 0.5 }, ziel: { x: 0.5, y: 0.5 }, ergebnis: 'gehalten' }));
+  const html = SZ.Druck.spickzettelHtml(g, [a], {});
+  const seiten = $$('.druck-seite.werfer', html);
+  eq(seiten.length, 3);
+  ok(seiten.some(s => s.querySelector('h1').textContent.startsWith('Ohne Nummer')), seiten.map(s => s.querySelector('h1').textContent).join('|'));
+  ok(!html.textContent.includes('null'), 'kein „null“ im Spickzettel');
+});

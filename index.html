@@ -14,18 +14,29 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{var szT=JSON.parse(localStorage.getItem('sz.theme'));if(szT==='hell'||szT==='dunkel')document.documentElement.dataset.theme=szT;}catch(e){}</script>
 <style>
 /* Spielzettel – Stil. Farben nach den Trikots: Königsblau/Gelb (Feld), Grün (Torhüter), Dunkelblau mit Sechsecken. */
+/* Darstellung: hell ist Standard; dunkel über das Gerät (prefers-color-scheme) oder erzwungen per html[data-theme=dunkel].
+   Alle themeabhängigen Farben sind Variablen; der Dunkel-Block steht zweimal (Medienabfrage und data-theme) – beide gleich halten. */
 :root{
+  color-scheme:light;
   --blau:#1f5fc4; --blau-dunkel:#123b73; --gelb:#f3c62e; --gruen:#2fb457;
   --bg:#eef3fa; --fg:#10233f; --karte:#ffffff; --rand:#cfd9e8; --dezent:#5b6b83; --leiste:#ffffff;
   --tor:#f3c62e; --gehalten:#2fb457; --vorbei:#9aa7b8; --geblockt:#1f5fc4; --alu:#ff8c42; --offen:#7a8aa3;
-  --rot:#d7263d; --schatten:0 1px 3px rgba(16,35,63,.12);
+  --rot:#d7263d; --schatten:0 1px 2px rgba(16,35,63,.08),0 4px 14px rgba(16,35,63,.07); --schatten-hoch:0 6px 24px rgba(16,35,63,.16);
+  --tab-aktiv:#1f5fc4; --still-fg:#1f5fc4; --warn-bg:#fff3cd; --warn-fg:#664d03;
+  --feld-boden:#2a6fd1; --tor-rand:#d6dfeb; --tor-innen:#f7f9fc; --tor-boden:#b9c6d8; --punkt-rand:#ffffff; --punkt-finte:#10233f; --linie-eigene:#1f5fc4;
   --tab-h:58px;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#0d2747; --fg:#eaf0f8; --karte:#153a6b; --rand:#2a5390; --dezent:#a9b9d2; --leiste:#0f2f57; --offen:#a9b9d2; --schatten:0 1px 3px rgba(0,0,0,.4); }
+  :root:not([data-theme=hell]){ color-scheme:dark; --bg:#0d2747; --fg:#eaf0f8; --karte:#153a6b; --rand:#2a5390; --dezent:#a9b9d2; --leiste:#0f2f57; --offen:#a9b9d2; --schatten:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.28); --schatten-hoch:0 6px 24px rgba(0,0,0,.5);
+    --tab-aktiv:#f3c62e; --still-fg:#cfe0ff; --warn-bg:#5a4600; --warn-fg:#ffe9a8;
+    --feld-boden:#1a4f9c; --tor-rand:#1a4176; --tor-innen:#0f2d56; --tor-boden:#153a6b; --punkt-rand:#0d2747; --punkt-finte:#ffffff; --linie-eigene:#f3c62e; }
 }
+:root[data-theme=dunkel]{ color-scheme:dark; --bg:#0d2747; --fg:#eaf0f8; --karte:#153a6b; --rand:#2a5390; --dezent:#a9b9d2; --leiste:#0f2f57; --offen:#a9b9d2; --schatten:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.28); --schatten-hoch:0 6px 24px rgba(0,0,0,.5);
+  --tab-aktiv:#f3c62e; --still-fg:#cfe0ff; --warn-bg:#5a4600; --warn-fg:#ffe9a8;
+  --feld-boden:#1a4f9c; --tor-rand:#1a4176; --tor-innen:#0f2d56; --tor-boden:#153a6b; --punkt-rand:#0d2747; --punkt-finte:#ffffff; --linie-eigene:#f3c62e; }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;overscroll-behavior-y:none}
@@ -44,13 +55,15 @@ a{color:var(--blau)}
 .kopf-aktionen .knopf{min-height:40px;padding:0 12px;background:rgba(255,255,255,.14);color:#fff}
 
 .inhalt{padding:12px 12px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))}
+.inhalt.wechsel{animation:einblenden .2s ease-out}
+@keyframes einblenden{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){ .inhalt.wechsel{animation:none} .punkt.neu>*{animation:none} }
 #app.vollbild .inhalt{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 
 /* Tableiste */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;height:calc(var(--tab-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--leiste);border-top:1px solid var(--rand)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;text-decoration:none;color:var(--dezent)}
-.tab.aktiv{color:var(--blau)}
-@media (prefers-color-scheme:dark){ .tab.aktiv{color:var(--gelb)} }
+.tab.aktiv{color:var(--tab-aktiv)}
 .tab-symbol{width:26px;height:26px;border-radius:7px;background:currentColor;opacity:.85;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
 .tab-symbol.gegner{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18v12H3z' fill='none' stroke='black' stroke-width='2'/><circle cx='8' cy='10' r='1.8'/><circle cx='15' cy='13' r='1.8'/><circle cx='17' cy='9' r='1.8'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M3 6h18v12H3z' fill='none' stroke='black' stroke-width='2'/><circle cx='8' cy='10' r='1.8'/><circle cx='15' cy='13' r='1.8'/><circle cx='17' cy='9' r='1.8'/></svg>")}
 .tab-symbol.live{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 7v5l3 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2'/><path d='M12 7v5l3 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/></svg>")}
@@ -58,8 +71,8 @@ a{color:var(--blau)}
 .tab-symbol.mehr{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='5' cy='12' r='2.4'/><circle cx='12' cy='12' r='2.4'/><circle cx='19' cy='12' r='2.4'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='5' cy='12' r='2.4'/><circle cx='12' cy='12' r='2.4'/><circle cx='19' cy='12' r='2.4'/></svg>")}
 
 /* Bausteine */
-.karte{background:var(--karte);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:var(--schatten)}
-.karte h2{font-size:16px;margin-bottom:8px}
+.karte{background:var(--karte);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:var(--schatten)}
+.karte h2{font-size:18px;letter-spacing:-.01em;margin-bottom:10px}
 .karte h3{font-size:14px;color:var(--dezent);margin:10px 0 4px}
 .zeile{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--rand)}
 .zeile:last-child{border-bottom:0}
@@ -68,17 +81,18 @@ a{color:var(--blau)}
 .zeile .neben{font-size:13px;color:var(--dezent)}
 .zeile.tippbar{cursor:pointer}
 .zeile.tippbar:active{opacity:.7}
-.leer{padding:32px 12px;text-align:center;color:var(--dezent)}
+.leer{padding:36px 16px;text-align:center;color:var(--dezent);font-size:15px;line-height:1.5}
+.leer p{margin:0 auto 14px;max-width:34em}
+.leer-knoepfe{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .leer.fehler{color:var(--rot)}
 .hinweis{font-size:13px;color:var(--dezent)}
-.warnung{background:#fff3cd;color:#664d03;border-radius:10px;padding:10px 12px;margin-bottom:10px}
-@media (prefers-color-scheme:dark){ .warnung{background:#5a4600;color:#ffe9a8} }
+.warnung{background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 
 .knopf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--blau);color:#fff;font-weight:600}
-.knopf:active{filter:brightness(.9)}
+.knopf,.chip,.kachel,.nummer,.tab{transition:transform .08s ease-out,filter .08s ease-out}
+.knopf:active,.chip:active,.kachel:active,.nummer:active{transform:scale(.96);filter:brightness(.92)}
 .knopf:disabled{opacity:.45}
-.knopf.still{background:transparent;color:var(--blau)}
-@media (prefers-color-scheme:dark){ .knopf.still{color:#cfe0ff} }
+.knopf.still{background:transparent;color:var(--still-fg)}
 .knopf.gefahr{background:var(--rot)}
 .knopf.gelb{background:var(--gelb);color:#10233f}
 .knopf.gruen{background:var(--gruen)}
@@ -112,8 +126,7 @@ a{color:var(--blau)}
 
 /* SVG: Feld */
 svg.feld{display:block;width:100%;height:auto;touch-action:none;user-select:none}
-.feld-boden{fill:#2a6fd1}
-@media (prefers-color-scheme:dark){ .feld-boden{fill:#1a4f9c} }
+.feld-boden{fill:var(--feld-boden)}
 .torraum{fill:rgba(243,198,46,.28);stroke:#fff;stroke-width:2}
 .freiwurf{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:10 8}
 .siebenmeter,.vierlinie{stroke:#fff;stroke-width:3}
@@ -124,23 +137,20 @@ svg.feld{display:block;width:100%;height:auto;touch-action:none;user-select:none
 
 /* SVG: Tor */
 svg.tor{display:block;width:100%;height:auto;touch-action:none;user-select:none}
-.tor-rand{fill:#d6dfeb}
-.tor-innen{fill:#f7f9fc}
-.tor-boden{fill:#b9c6d8}
-@media (prefers-color-scheme:dark){ .tor-rand{fill:#1a4176} .tor-innen{fill:#0f2d56} .tor-boden{fill:#153a6b} }
+.tor-rand{fill:var(--tor-rand)}
+.tor-innen{fill:var(--tor-innen)}
+.tor-boden{fill:var(--tor-boden)}
 .tor-rahmen{fill:none;stroke:#e8524a;stroke-width:8;stroke-linejoin:round}
 .raster{stroke:var(--dezent);stroke-width:1;stroke-dasharray:4 4;opacity:.6}
-.punkt{fill:var(--offen);stroke:#fff;stroke-width:1.5}
-.punkt .kern{fill:#fff;stroke:none}
+.punkt{fill:var(--offen);stroke:var(--punkt-rand);stroke-width:1.5}
+.punkt .kern{fill:var(--punkt-rand);stroke:none}
 .punkt-tor{fill:var(--tor)} .punkt-gehalten{fill:var(--gehalten)} .punkt-vorbei{fill:var(--vorbei)} .punkt-geblockt{fill:var(--geblockt)} .punkt-alu{fill:var(--alu)}
-.punkt.finte{stroke:#10233f;stroke-width:2}
-@media (prefers-color-scheme:dark){ .punkt{stroke:#0d2747} .punkt .kern{fill:#0d2747} .punkt.finte{stroke:#fff} }
+.punkt.finte{stroke:var(--punkt-finte);stroke-width:2}
 
 /* SVG: Verlauf */
 svg.verlauf{display:block;width:100%;height:160px}
 .achse{stroke:var(--rand);stroke-width:2} .achse.halbzeit{stroke-dasharray:4 4}
-.linie-eigene{stroke:var(--blau);stroke-width:3} .linie-gegner{stroke:var(--rot);stroke-width:3}
-@media (prefers-color-scheme:dark){ .linie-eigene{stroke:var(--gelb)} }
+.linie-eigene{stroke:var(--linie-eigene);stroke-width:3} .linie-gegner{stroke:var(--rot);stroke-width:3}
 
 .legende{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dezent);margin:6px 0}
 .legende-eintrag{display:inline-flex;align-items:center;gap:4px}
@@ -303,7 +313,10 @@ svg.verlauf{display:block;width:100%;height:160px}
 .druck-knoepfe{display:flex;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 8px 8px;position:sticky;top:0;background:var(--blau-dunkel);z-index:2}
 .druck-knoepfe .knopf{flex:1;padding:0 6px;font-size:13px}
 .druck-knoepfe .still{color:#fff}
-.druck-seite{background:#fff;color:#111;margin:10px auto;padding:14px;max-width:760px;box-shadow:0 2px 10px rgba(0,0,0,.15);break-after:page;page-break-after:always;font-size:13px}
+.druck-seite{background:#fff;color:#111;margin:10px auto;padding:14px;max-width:760px;box-shadow:0 2px 10px rgba(0,0,0,.15);break-after:page;page-break-after:always;font-size:13px;
+  /* Druck und PNG immer hell, unabhängig vom Theme */
+  color-scheme:light; --bg:#f2f5f9; --fg:#111; --karte:#fff; --rand:#cfd9e8; --dezent:#555; --offen:#7a8aa3;
+  --feld-boden:#2a6fd1; --tor-rand:#d6dfeb; --tor-innen:#f7f9fc; --tor-boden:#b9c6d8; --punkt-rand:#fff; --punkt-finte:#10233f; --linie-eigene:#1f5fc4}
 .druck-seite:last-child{break-after:auto;page-break-after:auto}
 .druck-kopf h1{font-size:20px;margin:0 0 2px;color:#123b73}
 .druck-kopf .neben{color:#555;margin-bottom:10px}
@@ -952,7 +965,7 @@ SZ.UI = (() => {
       !wurzel ? el('button', { class: 'zurueck', 'aria-label': 'Zurück', on: { click: () => zurueck(opts.zurueck, t && t.params) } }, '‹') : null,
       el('h1', {}, titel),
       opts.aktionen ? el('div', { class: 'kopf-aktionen' }, opts.aktionen(t && t.params)) : null));
-    const main = el('main', { class: 'inhalt' }, inhalt);
+    const main = el('main', { class: 'inhalt' + (gleicheSeite ? '' : ' wechsel') }, inhalt);
     app.appendChild(main);
     if (!opts.vollbild) app.appendChild(el('nav', { class: 'tabs' }, TABS.map(([h, text, key]) =>
       el('a', { class: 'tab' + (tab === key ? ' aktiv' : ''), href: h, data: { tab: key } }, el('span', { class: 'tab-symbol ' + key }), text))));
@@ -976,8 +989,19 @@ SZ.UI = (() => {
 
   let gestartet = false;
   function start() {
+    theme(theme());
     if (!gestartet) { window.addEventListener('hashchange', render); gestartet = true; }
     return render();
+  }
+
+  // Darstellung: 'system' folgt dem Gerät, 'hell'/'dunkel' erzwingen (html[data-theme]); gespeichert unter sz.theme
+  const THEMES = ['system', 'hell', 'dunkel'];
+  function theme(wert) {
+    if (wert === undefined) { const t = SZ.DB.einstellung('theme'); return THEMES.includes(t) ? t : 'system'; }
+    if (!THEMES.includes(wert)) wert = 'system';
+    SZ.DB.einstellung('theme', wert === 'system' ? null : wert);
+    if (wert === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = wert;
+    return wert;
   }
 
   let toastTimer = null;
@@ -1036,7 +1060,12 @@ SZ.UI = (() => {
     });
   }
 
-  const leer = text => el('div', { class: 'leer' }, text);
+  // Leerer Zustand: Hinweis plus optional ein Knopf ({knopf, on}) oder mehrere ({knoepfe: [{text, on, still}]})
+  function leer(text, { knopf = null, on = null, knoepfe = null } = {}) {
+    const liste = knoepfe || (knopf ? [{ text: knopf, on }] : []);
+    return el('div', { class: 'leer' }, el('p', {}, text),
+      liste.length ? el('div', { class: 'leer-knoepfe' }, liste.map(k => el('button', { class: 'knopf' + (k.still ? ' still' : ''), on: { click: k.on } }, k.text))) : null);
+  }
   function datum(iso) {
     if (!iso || typeof iso !== 'string') return '';
     const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
@@ -1044,7 +1073,7 @@ SZ.UI = (() => {
   const heute = () => new Date().toISOString().slice(0, 10);
   const prozent = q => Math.round((q || 0) * 100) + ' %';
 
-  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, datum, heute, prozent, TABS };
+  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, TABS };
 })();
 </script>
 <script>
@@ -1315,10 +1344,11 @@ SZ.Gegner = (() => {
     const ms = (await DB.alleMannschaften()).filter(m => !m.eigene).sort((a, b) => a.name.localeCompare(b.name));
     const spiele = (await DB.alleSpiele()).filter(s => s.art === 'analyse');
     const wrap = el('div', { class: 'gegner' });
+    const neueAnalyse = () => SZ.Analyse.neueAnalyse(null), neuerGegner = async () => { if (await SZ.Mehr.neueMannschaft(false)) SZ.UI.neu(); };
+    if (!ms.length) { wrap.appendChild(SZ.UI.leer('Noch kein Gegner. Starte eine Analyse aus einem Spielvideo oder lege den Gegner erst einmal an.', { knoepfe: [{ text: 'Neue Analyse', on: neueAnalyse }, { text: 'Neuer Gegner', on: neuerGegner, still: true }] })); return wrap; }
     wrap.appendChild(el('div', { class: 'knopf-reihe' },
-      el('button', { class: 'knopf', on: { click: () => SZ.Analyse.neueAnalyse(null) } }, 'Neue Analyse'),
-      el('button', { class: 'knopf still', on: { click: async () => { if (await SZ.Mehr.neueMannschaft(false)) SZ.UI.neu(); } } }, 'Neuer Gegner')));
-    if (!ms.length) { wrap.appendChild(SZ.UI.leer('Noch kein Gegner. Lege einen an oder starte direkt eine neue Analyse.')); return wrap; }
+      el('button', { class: 'knopf', on: { click: neueAnalyse } }, 'Neue Analyse'),
+      el('button', { class: 'knopf still', on: { click: neuerGegner } }, 'Neuer Gegner')));
     const liste = el('div', { class: 'karte' });
     for (const m of ms) {
       const sp = spiele.filter(s => s.heimId === m.id || s.gastId === m.id || (s.ereignisse || []).some(e => e.mannschaftId === m.id));
@@ -1591,8 +1621,8 @@ SZ.Live = (() => {
   async function seiteLive() {
     const spiele = (await DB.alleSpiele()).filter(s => s.art === 'live');
     const wrap = el('div', { class: 'live-uebersicht' });
+    if (!spiele.length) { wrap.appendChild(SZ.UI.leer('Noch kein Live-Spiel. Vor dem Anpfiff anlegen, Kader ankreuzen, Torhüter wählen, los.', { knopf: 'Neues Spiel', on: neuesSpiel })); return wrap; }
     wrap.appendChild(el('div', { class: 'knopf-reihe' }, el('button', { class: 'knopf gruen', on: { click: neuesSpiel } }, 'Neues Spiel')));
-    if (!spiele.length) { wrap.appendChild(SZ.UI.leer('Noch kein Live-Spiel. Vor dem Anpfiff „Neues Spiel“ antippen, Kader ankreuzen, los.')); return wrap; }
     const k = el('div', { class: 'karte' });
     for (const s of spiele) {
       const z = zustand(s);
@@ -1911,7 +1941,7 @@ SZ.Spiele = (() => {
     function zeichneListe() {
       liste.innerHTML = '';
       const sp = gefiltert();
-      if (!sp.length) { liste.appendChild(SZ.UI.leer(alle.length ? 'Kein Spiel passt zur Suche.' : 'Noch keine Spiele. Starte unter „Gegner“ eine Analyse oder unter „Live“ ein Spiel.')); zeichneAktionen(); return; }
+      if (!sp.length) { liste.appendChild(alle.length ? SZ.UI.leer('Kein Spiel passt zur Suche.') : SZ.UI.leer('Noch keine Spiele. Starte unter „Gegner“ eine Analyse oder unter „Live“ ein Spiel – oder schau dir erst das Musterspiel an.', { knopf: 'Musterspiel laden', on: () => SZ.Mehr.musterspielLaden() })); zeichneAktionen(); return; }
       for (const s of sp) {
         const n = (s.ereignisse || []).length;
         const ziel = s.art === 'analyse' ? '#/analyse/' + s.id : '#/live/' + s.id + '/auswertung';
@@ -2091,6 +2121,10 @@ SZ.Mehr = (() => {
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Ich'),
       el('label', { class: 'feld' }, el('span', {}, 'Mein Kurzname (steht in geteilten Dateien und Notizen)'),
         el('input', { name: 'kurzname', type: 'text', value: DB.einstellung('von') || '', placeholder: 'z. B. Benny', on: { change: e => { DB.einstellung('von', e.target.value.trim()); toast('Gespeichert'); } } }))));
+    const THEME_TEXT = { system: 'System', hell: 'Hell', dunkel: 'Dunkel' };
+    wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Darstellung'),
+      el('div', { class: 'chips' }, SZ.UI.THEMES.map(t => el('button', { class: 'chip' + (SZ.UI.theme() === t ? ' aktiv' : ''), on: { click: () => { SZ.UI.theme(t); SZ.UI.neu(); } } }, THEME_TEXT[t]))),
+      el('p', { class: 'hinweis' }, '„System“ folgt der Einstellung des Handys. Spickzettel werden immer hell gedruckt.')));
     const liste = el('div', { class: 'karte' }, el('h2', {}, 'Mannschaften'),
       ms.length ? ms.map(m => el('div', { class: 'zeile tippbar mannschaft-zeile', on: { click: () => SZ.UI.gehe('#/mehr/mannschaft/' + m.id) } },
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, m.name), el('div', { class: 'neben' }, (m.eigene ? 'Eigene · ' : 'Gegner · ') + m.spieler.length + ' Spieler')), el('span', { class: 'pfeil' }, '›'))) : leer('Noch keine Mannschaft. Lege deine eigene Mannschaft an, dann die Gegner.'),
@@ -2111,7 +2145,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-084831' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-085414' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2300,7 +2334,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261222-084831';
+SZ.VERSION = '20261222-085414';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

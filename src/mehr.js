@@ -142,6 +142,10 @@ SZ.Mehr = (() => {
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Ich'),
       el('label', { class: 'feld' }, el('span', {}, 'Mein Kurzname (steht in geteilten Dateien und Notizen)'),
         el('input', { name: 'kurzname', type: 'text', value: DB.einstellung('von') || '', placeholder: 'z. B. Benny', on: { change: e => { DB.einstellung('von', e.target.value.trim()); toast('Gespeichert'); } } }))));
+    const THEME_TEXT = { system: 'System', hell: 'Hell', dunkel: 'Dunkel' };
+    wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Darstellung'),
+      el('div', { class: 'chips' }, SZ.UI.THEMES.map(t => el('button', { class: 'chip' + (SZ.UI.theme() === t ? ' aktiv' : ''), on: { click: () => { SZ.UI.theme(t); SZ.UI.neu(); } } }, THEME_TEXT[t]))),
+      el('p', { class: 'hinweis' }, '„System“ folgt der Einstellung des Handys. Spickzettel werden immer hell gedruckt.')));
     const liste = el('div', { class: 'karte' }, el('h2', {}, 'Mannschaften'),
       ms.length ? ms.map(m => el('div', { class: 'zeile tippbar mannschaft-zeile', on: { click: () => SZ.UI.gehe('#/mehr/mannschaft/' + m.id) } },
         el('div', { class: 'haupt' }, el('div', { class: 'titel' }, m.name), el('div', { class: 'neben' }, (m.eigene ? 'Eigene · ' : 'Gegner · ') + m.spieler.length + ' Spieler')), el('span', { class: 'pfeil' }, '›'))) : leer('Noch keine Mannschaft. Lege deine eigene Mannschaft an, dann die Gegner.'),

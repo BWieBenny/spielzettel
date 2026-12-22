@@ -10,10 +10,11 @@ SZ.Gegner = (() => {
     const ms = (await DB.alleMannschaften()).filter(m => !m.eigene).sort((a, b) => a.name.localeCompare(b.name));
     const spiele = (await DB.alleSpiele()).filter(s => s.art === 'analyse');
     const wrap = el('div', { class: 'gegner' });
+    const neueAnalyse = () => SZ.Analyse.neueAnalyse(null), neuerGegner = async () => { if (await SZ.Mehr.neueMannschaft(false)) SZ.UI.neu(); };
+    if (!ms.length) { wrap.appendChild(SZ.UI.leer('Noch kein Gegner. Starte eine Analyse aus einem Spielvideo oder lege den Gegner erst einmal an.', { knoepfe: [{ text: 'Neue Analyse', on: neueAnalyse }, { text: 'Neuer Gegner', on: neuerGegner, still: true }] })); return wrap; }
     wrap.appendChild(el('div', { class: 'knopf-reihe' },
-      el('button', { class: 'knopf', on: { click: () => SZ.Analyse.neueAnalyse(null) } }, 'Neue Analyse'),
-      el('button', { class: 'knopf still', on: { click: async () => { if (await SZ.Mehr.neueMannschaft(false)) SZ.UI.neu(); } } }, 'Neuer Gegner')));
-    if (!ms.length) { wrap.appendChild(SZ.UI.leer('Noch kein Gegner. Lege einen an oder starte direkt eine neue Analyse.')); return wrap; }
+      el('button', { class: 'knopf', on: { click: neueAnalyse } }, 'Neue Analyse'),
+      el('button', { class: 'knopf still', on: { click: neuerGegner } }, 'Neuer Gegner')));
     const liste = el('div', { class: 'karte' });
     for (const m of ms) {
       const sp = spiele.filter(s => s.heimId === m.id || s.gastId === m.id || (s.ereignisse || []).some(e => e.mannschaftId === m.id));

@@ -149,3 +149,31 @@ test('Mehr: Musterspiel laden legt ein Spiel mit 80 Würfen und zwei Mannschafte
   eq((await SZ.DB.alleMannschaften()).length, 2);
   ok(s.ereignisse.every(e => e.mannschaftId), 'mannschaftId fehlt');
 });
+
+test('Mehr: Darstellung mit Chips System/Hell/Dunkel, Dunkel schaltet um', async () => {
+  await appStart('#/mehr');
+  const karte = () => $$('.karte').find(x => x.querySelector('h2') && x.querySelector('h2').textContent === 'Darstellung');
+  const k = karte(); ok(k, 'Karte Darstellung');
+  deep($$('.chip', k).map(c => c.textContent.trim()), ['System', 'Hell', 'Dunkel']);
+  ok($$('.chip', k)[0].classList.contains('aktiv'), 'System aktiv');
+  klick($$('.chip', k)[2]); await sleep(80);
+  eq(document.documentElement.dataset.theme, 'dunkel');
+  ok($$('.chip', karte())[2].classList.contains('aktiv'), 'Dunkel aktiv');
+  SZ.UI.theme('system');
+});
+
+test('Gegner: leere Liste zeigt Hinweis mit Knöpfen „Neue Analyse“ und „Neuer Gegner“', async () => {
+  await appStart('#/gegner');
+  const l = $('.gegner .leer'); ok(l, 'Leer-Hinweis');
+  ok(knopf('Neue Analyse', l) && knopf('Neuer Gegner', l), 'Knöpfe im Hinweis');
+});
+
+test('Live: leere Übersicht zeigt Hinweis mit Knopf „Neues Spiel“', async () => {
+  await appStart('#/live');
+  const l = $('.live-uebersicht .leer'); ok(l, 'Leer-Hinweis'); ok(knopf('Neues Spiel', l), 'Knopf im Hinweis');
+});
+
+test('Spiele: leere Liste zeigt Hinweis mit Knopf „Musterspiel laden“', async () => {
+  await appStart('#/spiele');
+  const l = $('.spiele .leer'); ok(l, 'Leer-Hinweis'); ok(knopf('Musterspiel laden', l), 'Knopf im Hinweis');
+});

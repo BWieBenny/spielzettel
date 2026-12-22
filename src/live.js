@@ -112,8 +112,8 @@ SZ.Live = (() => {
   async function seiteLive() {
     const spiele = (await DB.alleSpiele()).filter(s => s.art === 'live');
     const wrap = el('div', { class: 'live-uebersicht' });
+    if (!spiele.length) { wrap.appendChild(SZ.UI.leer('Noch kein Live-Spiel. Vor dem Anpfiff anlegen, Kader ankreuzen, Torhüter wählen, los.', { knopf: 'Neues Spiel', on: neuesSpiel })); return wrap; }
     wrap.appendChild(el('div', { class: 'knopf-reihe' }, el('button', { class: 'knopf gruen', on: { click: neuesSpiel } }, 'Neues Spiel')));
-    if (!spiele.length) { wrap.appendChild(SZ.UI.leer('Noch kein Live-Spiel. Vor dem Anpfiff „Neues Spiel“ antippen, Kader ankreuzen, los.')); return wrap; }
     const k = el('div', { class: 'karte' });
     for (const s of spiele) {
       const z = zustand(s);

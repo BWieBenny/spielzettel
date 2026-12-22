@@ -101,7 +101,7 @@ SZ.Spiele = (() => {
     function zeichneListe() {
       liste.innerHTML = '';
       const sp = gefiltert();
-      if (!sp.length) { liste.appendChild(SZ.UI.leer(alle.length ? 'Kein Spiel passt zur Suche.' : 'Noch keine Spiele. Starte unter „Gegner“ eine Analyse oder unter „Live“ ein Spiel.')); zeichneAktionen(); return; }
+      if (!sp.length) { liste.appendChild(alle.length ? SZ.UI.leer('Kein Spiel passt zur Suche.') : SZ.UI.leer('Noch keine Spiele. Starte unter „Gegner“ eine Analyse oder unter „Live“ ein Spiel – oder schau dir erst das Musterspiel an.', { knopf: 'Musterspiel laden', on: () => SZ.Mehr.musterspielLaden() })); zeichneAktionen(); return; }
       for (const s of sp) {
         const n = (s.ereignisse || []).length;
         const ziel = s.art === 'analyse' ? '#/analyse/' + s.id : '#/live/' + s.id + '/auswertung';

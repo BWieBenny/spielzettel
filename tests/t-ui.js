@@ -113,3 +113,49 @@ test('UI: Tippflächen mindestens 44 px (Chip, kleiner Knopf, Uhr, Optionen-Kopf
   try { for (const b of probe.children) ok(b.getBoundingClientRect().height >= 44, b.className + ' ist ' + b.getBoundingClientRect().height + ' px'); }
   finally { probe.remove(); }
 });
+
+test('UI: theme(dunkel) setzt data-theme und speichert; system entfernt es', async () => {
+  await appStart('#/mehr');
+  eq(document.documentElement.dataset.theme, undefined, 'Standard: System');
+  eq(SZ.UI.theme(), 'system');
+  SZ.UI.theme('dunkel');
+  eq(document.documentElement.dataset.theme, 'dunkel'); eq(SZ.DB.einstellung('theme'), 'dunkel'); eq(SZ.UI.theme(), 'dunkel');
+  SZ.UI.theme('system'); eq(document.documentElement.dataset.theme, undefined); eq(SZ.UI.theme(), 'system');
+});
+
+test('UI: gespeichertes Theme wird beim Start angewendet', async () => {
+  await appStart('#/mehr');
+  localStorage.setItem('sz.theme', '"hell"');
+  await SZ.UI.start(); await sleep(30);
+  eq(document.documentElement.dataset.theme, 'hell');
+  SZ.UI.theme('system');
+});
+
+test('UI: Seitenwechsel blendet den Inhalt ein, neu() nicht', async () => {
+  await appStart('#/gegner');
+  SZ.UI.gehe('#/mehr'); await sleep(80);
+  ok($('.inhalt').classList.contains('wechsel'), 'Klasse wechsel');
+  ok(getComputedStyle($('.inhalt')).animationName !== 'none', 'Animation: ' + getComputedStyle($('.inhalt')).animationName);
+  SZ.UI.neu(); await sleep(80);
+  ok(!$('.inhalt').classList.contains('wechsel'), 'neu() ohne Einblenden');
+});
+
+test('UI: leer() mit Knopf rendert Hinweis und Knopf, der die Aktion auslöst', async () => {
+  await appStart('#/mehr');
+  let n = 0;
+  const e = SZ.UI.leer('Nichts da.', { knopf: 'Anlegen', on: () => n++ });
+  document.body.appendChild(e);
+  try { ok(e.textContent.includes('Nichts da.')); klick(knopf('Anlegen', e)); eq(n, 1); } finally { e.remove(); }
+});
+
+test('UI: Druckseite bleibt im dunklen Theme hell', async () => {
+  await appStart('#/mehr');
+  SZ.UI.theme('dunkel');
+  const probe = SZ.UI.el('section', { class: 'druck-seite', html: SZ.Grafik.feld({ wuerfe: [] }) });
+  document.body.appendChild(probe);
+  try {
+    eq(getComputedStyle(probe).backgroundColor, 'rgb(255, 255, 255)');
+    eq(getComputedStyle(probe.querySelector('.feld-boden')).fill, 'rgb(42, 111, 209)');
+    eq(getComputedStyle(document.body).backgroundColor, 'rgb(13, 39, 71)', 'Seite selbst dunkel');
+  } finally { probe.remove(); SZ.UI.theme('system'); }
+});

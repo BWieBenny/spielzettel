@@ -65,7 +65,7 @@ SZ.UI = (() => {
       !wurzel ? el('button', { class: 'zurueck', 'aria-label': 'Zurück', on: { click: () => zurueck(opts.zurueck, t && t.params) } }, '‹') : null,
       el('h1', {}, titel),
       opts.aktionen ? el('div', { class: 'kopf-aktionen' }, opts.aktionen(t && t.params)) : null));
-    const main = el('main', { class: 'inhalt' }, inhalt);
+    const main = el('main', { class: 'inhalt' + (gleicheSeite ? '' : ' wechsel') }, inhalt);
     app.appendChild(main);
     if (!opts.vollbild) app.appendChild(el('nav', { class: 'tabs' }, TABS.map(([h, text, key]) =>
       el('a', { class: 'tab' + (tab === key ? ' aktiv' : ''), href: h, data: { tab: key } }, el('span', { class: 'tab-symbol ' + key }), text))));
@@ -89,8 +89,19 @@ SZ.UI = (() => {
 
   let gestartet = false;
   function start() {
+    theme(theme());
     if (!gestartet) { window.addEventListener('hashchange', render); gestartet = true; }
     return render();
+  }
+
+  // Darstellung: 'system' folgt dem Gerät, 'hell'/'dunkel' erzwingen (html[data-theme]); gespeichert unter sz.theme
+  const THEMES = ['system', 'hell', 'dunkel'];
+  function theme(wert) {
+    if (wert === undefined) { const t = SZ.DB.einstellung('theme'); return THEMES.includes(t) ? t : 'system'; }
+    if (!THEMES.includes(wert)) wert = 'system';
+    SZ.DB.einstellung('theme', wert === 'system' ? null : wert);
+    if (wert === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = wert;
+    return wert;
   }
 
   let toastTimer = null;
@@ -149,7 +160,12 @@ SZ.UI = (() => {
     });
   }
 
-  const leer = text => el('div', { class: 'leer' }, text);
+  // Leerer Zustand: Hinweis plus optional ein Knopf ({knopf, on}) oder mehrere ({knoepfe: [{text, on, still}]})
+  function leer(text, { knopf = null, on = null, knoepfe = null } = {}) {
+    const liste = knoepfe || (knopf ? [{ text: knopf, on }] : []);
+    return el('div', { class: 'leer' }, el('p', {}, text),
+      liste.length ? el('div', { class: 'leer-knoepfe' }, liste.map(k => el('button', { class: 'knopf' + (k.still ? ' still' : ''), on: { click: k.on } }, k.text))) : null);
+  }
   function datum(iso) {
     if (!iso || typeof iso !== 'string') return '';
     const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
@@ -157,5 +173,5 @@ SZ.UI = (() => {
   const heute = () => new Date().toISOString().slice(0, 10);
   const prozent = q => Math.round((q || 0) * 100) + ' %';
 
-  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, datum, heute, prozent, TABS };
+  return { el, route, gehe, neu, start, toast, frage, formular, dialog, leer, theme, THEMES, datum, heute, prozent, TABS };
 })();

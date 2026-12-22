@@ -242,11 +242,23 @@ svg.verlauf{display:block;width:100%;height:160px}
 .tw-name{display:flex;flex-direction:column;min-width:0;font-size:14px}
 .tw-name b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .torhueter-block .knopf{padding:0 10px;min-height:44px;font-size:14px}
-.spieler-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;padding:0 8px}
-.kachel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:76px;padding:6px 4px;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--fg)}
-.kachel .n{font-size:24px;font-weight:800;line-height:1}
-.kachel small{font-size:11px;color:var(--dezent);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kachel .stat{display:flex;gap:4px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--dezent)}
+.torhueter-block{grid-template-columns:1fr 1fr auto}
+.torhueter-block .tw-name{grid-column:1 / -1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.torhueter-block .tw-stat{font-size:12px;color:var(--dezent);font-variant-numeric:tabular-nums}
+.torhueter-block .knopf.gross{min-height:56px;font-size:17px;font-weight:700}
+.torhueter-block .knopf.wechsel{min-height:56px}
+.spieler-raster{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 8px}
+@media (min-width:640px){.spieler-raster{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.zuletzt-platz{padding:0 8px}
+.zuletzt{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--karte);box-shadow:var(--schatten);border-left:5px solid var(--blau)}
+.zuletzt .haupt{flex:1;font-size:13px;min-width:0}
+.zuletzt .optionen-titel{margin:0}
+.ereignis-aendern .optionen-gruppe{margin-bottom:10px}
+.ereignis-zeile{gap:6px}
+.kachel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:84px;padding:6px 4px;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--fg)}
+.kachel .n{font-size:28px;font-weight:800;line-height:1}
+.kachel small{font-size:12px;color:var(--dezent);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kachel .stat{display:flex;gap:4px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dezent)}
 .kachel .stat em{font-style:normal;padding:0 3px;border-radius:4px;background:var(--bg)}
 .kachel .stat em.gelb{color:var(--gelb)} .kachel .stat em.rot{color:var(--rot)} .kachel .stat em.zwei{color:var(--rot)}
 .kachel.aktiv{border-color:var(--gelb);background:var(--gelb);color:#10233f}

@@ -147,3 +147,58 @@ test('Live: Fertig pausiert die Uhr', async () => {
   await sleep(50);
   eq((await SZ.DB.holeSpiel(s.id)).uhr.laeuft, false);
 });
+
+test('Live: Raster hat drei Spalten (Handybreite), Kacheln mindestens 84 px hoch', async () => {
+  await liveStart();
+  const cols = getComputedStyle($('.spieler-raster')).gridTemplateColumns.trim().split(/\s+/).length;
+  ok(window.innerWidth >= 640 ? cols >= 3 : cols === 3, 'Spalten ' + cols + ' bei ' + window.innerWidth + ' px');
+  ok(kachel(5).getBoundingClientRect().width >= 100, 'Kachelbreite ' + kachel(5).getBoundingClientRect().width);
+  ok(kachel(5).getBoundingClientRect().height >= 84, 'Höhe ' + kachel(5).getBoundingClientRect().height);
+  ok(knopf('Parade').getBoundingClientRect().height >= 52, 'Parade groß: ' + knopf('Parade').getBoundingClientRect().height);
+});
+
+test('Live: Zuletzt-Zeile zeigt die letzte Aktion; Ändern wechselt das Ergebnis und korrigiert den Stand', async () => {
+  const { s } = await liveStart();
+  eq($('.zuletzt'), null, 'ohne Ereignis keine Zeile');
+  klick(kachel(9)); await sleep(30); klick(knopf('Tor', $('.aktionsleiste'))); await sleep(80);
+  const z = $('.zuletzt'); ok(z, 'Zuletzt-Zeile'); ok(z.textContent.includes('Tor') && z.textContent.includes('Tim'), z.textContent);
+  klick(knopf('Ändern', z)); await sleep(60);
+  const d = $$('.dialog').pop(); ok(d, 'Dialog');
+  klick($$('.chip', d).find(c => c.textContent.trim() === 'gehalten')); await sleep(120);
+  ok($('.spielstand').textContent.includes('0:0'), $('.spielstand').textContent);
+  const ev = await ereignisse(s); eq(ev[ev.length - 1].ergebnis, 'gehalten');
+  ok(kachel(9).textContent.includes('0/1'), kachel(9).textContent);
+  eq($('.dialog'), null, 'Dialog zu');
+});
+
+test('Live: Ereignisliste bietet Ändern (Position) und Löschen', async () => {
+  const { s } = await liveStart();
+  klick(knopf('Parade')); await sleep(80);
+  klick(knopf('Ereignisse')); await sleep(80);
+  const z = $$('.ereignisliste .ereignis-zeile'); ok(z.length >= 1, 'Zeilen');
+  klick(knopf('Ändern', z[0])); await sleep(60);
+  const d = $$('.dialog').pop(); ok(d && d !== $('.ereignisliste'), 'Änderungsdialog');
+  klick($$('.chip', d).find(c => c.textContent.trim() === 'Kreis')); await sleep(120);
+  const ev = await ereignisse(s); eq(ev[ev.length - 1].position, 'kreis');
+});
+
+test('Live: Neues Spiel auswärts mit Im-Tor-Wahl in der Kaderwahl', async () => {
+  await appStart('#/live');
+  const e = SZ.Daten.neueMannschaft({ name: 'TSV Eigene', eigene: true });
+  const tw1 = SZ.Daten.neuerSpieler({ nummer: 1, name: 'Benny', torhueter: true }), tw2 = SZ.Daten.neuerSpieler({ nummer: 12, name: 'Jonas', torhueter: true });
+  e.spieler.push(tw1, tw2, SZ.Daten.neuerSpieler({ nummer: 5, name: 'Lukas' }));
+  await SZ.DB.speichereMannschaft(e);
+  SZ.UI.neu(); await sleep(80);
+  klick(knopf('Neues Spiel'));
+  await formAusfuellen({ gegner: 'HSG Gast', datum: '2026-12-05', heimspiel: false }, 'Weiter');
+  await until(() => $('.kaderwahl'), 1000, 'Kaderwahl');
+  const chips = $$('.kaderwahl .im-tor-wahl .chip'); eq(chips.length, 2, 'ein Chip je gewähltem Torhüter');
+  klick(chips.find(c => c.textContent.includes('12'))); await sleep(40);
+  ok($$('.kaderwahl .kachel').find(k => k.dataset.nummer === '12').classList.contains('im-tor'), 'Nr. 12 im Tor');
+  klick(knopf('Spiel starten'));
+  await until(() => /^#\/live\/[^/]+$/.test(location.hash), 1500, 'Erfassung');
+  await sleep(80);
+  const sp = (await SZ.DB.alleSpiele())[0];
+  eq(sp.ort, 'auswaerts'); eq(sp.ereignisse[0].spielerId, tw2.id);
+  ok($('.live-kopf .namen').textContent.trim().startsWith('HSG Gast'), 'auswärts steht der Gegner zuerst: ' + $('.live-kopf .namen').textContent);
+});

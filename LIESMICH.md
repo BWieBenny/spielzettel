@@ -5,7 +5,7 @@ Eigene Handball-App für Torhüter: **Wurfbildanalyse** gegnerischer Werfer aus 
 - **Design und Entscheidungen:** `docs/2026-12-21-spielzettel-design.md` (verbindlich)
 - **Bauplan:** `docs/superpowers/plans/2026-12-21-spielzettel.md`
 - **Beispieldatei (fiktive Namen):** `docs/beispiel.spielzettel.json`
-- **Musterspiel (fiktive Namen, 40 Torwürfe je Mannschaft):** `docs/musterspiel.spielzettel.json`, in der App unter **Mehr → Musterspiel laden**; erzeugt von `tools/musterspiel.ps1`
+- **Musterspiel (echtes Spiel HSG Schönbuch – Gegner vom 19.12.2026, 93 Torwürfe, nur Rückennummern, keine Namen):** `docs/musterspiel.spielzettel.json`, in der App unter **Mehr → Musterspiel laden**; aus der Videoanalyse vom 22.12.2026 (Bennys Entscheidung, Rohdaten lagen nur im Sitzungs-Scratchpad)
 - Farben nach den Trikots: Königsblau `#1f5fc4`, Dunkelblau `#123b73` (Kopf, Tableiste, Sechseckmuster), Gelb `#f3c62e` (Hervorhebung, Tor in der Punktewolke), Grün `#2fb457` (alles Torhüter). Hell- und Dunkelmodus folgen dem System.
 
 ## Bedienung
@@ -167,7 +167,7 @@ Ziel: eine `.spielzettel.json`, die Benny unter **Spiele → Datei einlesen** au
 5. **Unsicherheit** gehört in `notiz` des Wurfs („Zielpunkt geschätzt, Kamera verdeckt“), nicht in erfundene Werte. Lieber `null` als geraten.
 6. **Laufweg** nur, wenn der Anlauf im Video klar sichtbar ist: 3–8 Punkte, letzter = `pos`.
 7. **Prüfung:** Die App meldet beim Einlesen jeden Fehler mit Ort („Spiel 1, Wurf 3: ziel.x muss eine Zahl sein“). Nur erlaubte Werte verwenden (Listen oben), Zahlen als Zahlen, nicht als Text.
-8. **Datenschutz:** Nur Rückennummern und Namen, die im Video oder Spielbericht öffentlich sind; in Beispielen und Tests ausschließlich fiktive Namen.
+8. **Datenschutz:** Nur Rückennummern und Namen, die im Video oder Spielbericht öffentlich sind; in Tests und in `docs/beispiel.spielzettel.json` ausschließlich fiktive Namen. Das Musterspiel der App ist seit 22.12.2026 ein echtes Spiel (nur Rückennummern, keine Namen, kein Videolink).
 9. **Ablage:** fertige Dateien echter Spiele nach `daten\<Datum> <Gegner>.spielzettel.json` (git-ignoriert, bleibt lokal; nie ins öffentliche Repo). Benny liest sie auf dem Handy unter **Spiele → Datei einlesen** ein.
 
 ## Bauen und testen (ohne Node/Python)
@@ -183,13 +183,13 @@ bash icons.sh                                                        # Icons neu
 - Vorschau im Browser: `powershell -ExecutionPolicy Bypass -File tests\serve.ps1`, dann `http://localhost:8767/` (App) oder `http://localhost:8767/tests/index.html?only=<Name>` (Einzeltest).
 - Neue Oberflächentests: Datei `tests/t-<modul>.js` anlegen und in `tests/ui.html` vor `<!--TESTS-->` eintragen; Helfer `appStart`, `klick`, `knopf`, `formAusfuellen`, `dialogWahl`, `until`.
 - `icons.sh` ruft `tools\icons.ps1`: Screenshot von `icon.html` (512 px) mit Edge headless, Verkleinerung per Canvas über den Testserver (kleine Fenster liefert Edge beschnitten).
-- `tools\musterspiel.ps1` erzeugt `docs\musterspiel.spielzettel.json` deterministisch (fester Zufallsstartwert): zwei erfundene Mannschaften mit je 9 Spielern, 80 Würfe mit Zonenverteilung LA 6, RL 8, RM 7, RR 7, RA 5, KM 5, 7 m 2, Laufwege bei etwa 40 %, Ergebnisse gewichtet. Nach Änderungen am Format neu erzeugen; der Service Worker hält die Datei offline vor.
+- Das Musterspiel `docs\musterspiel.spielzettel.json` ist das echte Spiel vom 19.12.2026 (siehe oben); der Service Worker hält die Datei offline vor. Der frühere Generator `tools\musterspiel.ps1` (erfundene Mannschaften) wurde am 22.12.2026 entfernt, damit er das echte Beispiel nicht überschreibt; er steht in der Git-Historie.
 
 ## Veröffentlichung
 
 Öffentliches Repo `BWieBenny/spielzettel`, GitHub Pages `https://bwiebenny.github.io/spielzettel/` (Quelle: Branch `main`, Wurzel; angelegt 21.12.2026, wie Durak). Nur ein Push auf `main` erreicht die Handys. Vor jedem Push `build.sh` laufen lassen, damit `index.html` und `sw.js` zum Quellstand passen.
 
-Im Repo liegen nur Quellen, Build und die Beispieldatei mit fiktiven Namen. `docs/trikots.jpg` (Mannschaftsfoto) ist git-ignoriert. Keine echten Spieler- oder Gegnerdaten einchecken.
+Im Repo liegen nur Quellen, Build, die Beispieldatei mit fiktiven Namen und das Musterspiel (echtes Spiel, nur Rückennummern). `docs/trikots.jpg` (Mannschaftsfoto) ist git-ignoriert. Keine Spieler- oder Gegnernamen echter Spiele und keine Videolinks einchecken; weitere echte Spiele bleiben in `daten\` (git-ignoriert).
 
 Installation auf dem iPhone: Seite in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Updates kommen beim nächsten Start mit Netz (Service Worker lädt `index.html` netzwerk-zuerst).
 

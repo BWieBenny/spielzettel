@@ -210,27 +210,32 @@ test('pruefeDatei: Wurf mit Mannschaftsnamen, der nicht in mannschaften steht �
   eq(p.ok, false); ok(p.fehler.some(f => /Spiel 1, Wurf 1: mannschaft/.test(f) && /HSG Beispielhausen e\.V\./.test(f)), p.fehler.join(' | '));
 });
 
-test('pruefeDatei: Musterspiel ist gültig und hat 40 Würfe je Mannschaft', async () => {
+test('pruefeDatei: Musterspiel ist das echte Spiel vom 19.12.2026 – gültig, 93 Würfe, Tore passen zum Endstand', async () => {
   const m = await (await fetch('../docs/musterspiel.spielzettel.json')).json();
   const r = D2().pruefeDatei(m);
   deep(r.fehler, []); eq(r.ok, true);
-  eq(m.mannschaften.length, 2); eq(m.spiele.length, 1); eq(m.spiele[0].art, 'analyse');
-  const ws = m.spiele[0].ereignisse.filter(e => e.typ === 'wurf');
-  eq(ws.length, 80);
-  for (const t of m.mannschaften) eq(ws.filter(w => w.mannschaft === t.name).length, 40, '40 Würfe für ' + t.name);
-  // jeder Werfer steht im Kader, jeder Wurf hat Ergebnis und Minute, Zielpunkt außer bei geblockt
+  eq(m.mannschaften.length, 2); eq(m.spiele.length, 1);
+  const [s] = m.spiele;
+  eq(s.art, 'analyse'); eq(s.datum, '2026-12-19'); eq(s.heimName, 'HSG Schönbuch'); eq(s.endstand, '27:26');
+  ok(!/token|https?:/.test(s.quelle || ''), 'Videolink darf nicht im Repo stehen: ' + s.quelle);
+  const ws = s.ereignisse.filter(e => e.typ === 'wurf');
+  eq(ws.length, 93);
+  eq(ws.filter(w => w.mannschaft === s.heimName).length, 46); eq(ws.filter(w => w.mannschaft === s.gastName).length, 47);
+  eq(ws.filter(w => w.mannschaft === s.heimName && w.ergebnis === 'tor').length, 27, 'Tore Heim');
+  eq(ws.filter(w => w.mannschaft === s.gastName && w.ergebnis === 'tor').length, 26, 'Tore Gast');
+  for (const t of m.mannschaften) {
+    ok(t.spieler.every(p => !p.name), 'keine Namen echter Spieler: ' + t.name);
+    ok(t.spieler.some(p => p.torhueter), 'Torhüter fehlt bei ' + t.name);
+  }
+  // nummerierte Werfer stehen im Kader; ohne lesbare Nummer bleibt nummer null und die Notiz sagt es
   for (const w of ws) {
     const t = m.mannschaften.find(x => x.name === w.mannschaft);
-    ok(t.spieler.some(s => s.nummer === w.nummer), 'Nr. ' + w.nummer + ' im Kader ' + t.name);
-    ok(w.ergebnis, 'Ergebnis fehlt'); ok(w.minute >= 1 && w.minute <= 60, 'Minute ' + w.minute);
-    if (w.ergebnis !== 'geblockt') ok(w.ziel, 'Zielpunkt fehlt bei ' + w.ergebnis);
-    if (w.ergebnis === 'alu') ok(w.alu, 'alu fehlt');
+    if (w.nummer == null) ok(/nicht lesbar/.test(w.notiz), 'Notiz zur fehlenden Nummer');
+    else ok(t.spieler.some(p => p.nummer === w.nummer), 'Nr. ' + w.nummer + ' im Kader ' + t.name);
+    ok(w.halbzeit === 1 || w.halbzeit === 2, 'Halbzeit'); ok(w.minute >= 1 && w.minute <= 60, 'Minute ' + w.minute);
+    ok(/Video \d+:\d\d/.test(w.notiz), 'Videozeit in der Notiz');
   }
-  // alle Zonen vertreten, inkl. 7 m und Laufwege
-  const zonen = new Set(ws.map(w => SZ.Auswertung.feldZone(w.pos, w.situation)));
-  for (const z of ['LA', 'RL', 'RM', 'RR', 'RA', 'KM', '7m']) ok(zonen.has(z), 'Zone ' + z + ' fehlt');
-  ok(ws.filter(w => w.laufweg.length >= 2).length >= 10, 'zu wenige Laufwege');
-  ok(ws.some(w => w.ergebnis === 'tor') && ws.some(w => w.ergebnis === 'gehalten') && ws.some(w => w.ergebnis === 'vorbei'), 'Ergebnisse einseitig');
+  ok(ws.filter(w => w.ziel).length >= 40, 'zu wenige Zielpunkte');
 });
 
 test('Datei: Export → Import behält ort eines Auswärtsspiels', () => {

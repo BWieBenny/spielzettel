@@ -152,7 +152,7 @@ SZ.Mehr = (() => {
       el('button', { class: 'knopf breit', on: { click: async () => { if (await neueMannschaft(ms.length === 0)) SZ.UI.neu(); } } }, 'Neue Mannschaft'));
     wrap.appendChild(liste);
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Musterspiel'),
-      el('p', { class: 'hinweis' }, 'Ein erfundenes Analyse-Spiel HC Musterhausen – SV Beispieltal mit 40 Torwürfen je Mannschaft, zum Ausprobieren von Gegner-Ansicht und Spickzettel. Lässt sich unter „Spiele“ wieder löschen.'),
+      el('p', { class: 'hinweis' }, 'Das echte Spiel HSG Schönbuch – Gegner vom 19.12.2026 aus einer Videoanalyse (93 Torwürfe, nur Rückennummern, keine Namen), zum Ausprobieren von Gegner-Ansicht und Spickzettel. Lässt sich unter „Spiele“ wieder löschen.'),
       el('div', { class: 'knopf-reihe' },
         el('button', { class: 'knopf still', on: { click: musterspielLaden } }, 'Musterspiel laden'))));
     wrap.appendChild(el('div', { class: 'karte' }, el('h2', {}, 'Sicherung'),

@@ -191,3 +191,25 @@ test('Analyse: Ergebnis-Chip „Tor“ nach Pfostentipp setzt alu zurück; Chip 
   klick($$('.optionen .chip').find(c => c.textContent.trim() === 'Latte')); await sleep(80);
   w = (await wuerfe(s))[0]; eq(w.ergebnis, 'alu'); eq(w.alu, 'latte');
 });
+
+test('Analyse: Tor nimmt die volle Breite ein, geblockt/nicht erkennbar stehen in einer Reihe darunter', async () => {
+  await analyseStart();
+  const tor = $('.erfassung .tor-bereich'), erf = $('.erfassung');
+  const tb = tor.getBoundingClientRect().width, eb = erf.getBoundingClientRect().width;
+  ok(tb >= eb * 0.9, 'Tor-Breite ' + tb + ' von ' + eb);
+  const reihe = $('.erfassung .tor-aktionen'); ok(reihe, 'Reihe unter dem Tor');
+  ok(knopf('geblockt', reihe) && knopf('nicht erkennbar', reihe), 'beide Knöpfe in der Reihe');
+  ok(reihe.getBoundingClientRect().top >= tor.getBoundingClientRect().bottom - 1, 'Reihe liegt unter dem Tor');
+});
+
+test('Analyse: Nummernkachel zählt die Würfe des Werfers, neuer Punkt poppt auf', async () => {
+  const { s } = await analyseStart();
+  klick(nr('7'));
+  eq(nr('7').querySelector('.anz'), null, 'ohne Wurf kein Zähler');
+  tipp(feldEl(), 0.5, 0.5); await sleep(20); tipp(torEl(), ...torRel({ x: 0.5, y: 0.5 })); await sleep(80);
+  const anz = nr('7').querySelector('.anz'); ok(anz, 'Zähler auf der Kachel'); eq(anz.textContent.trim(), '1');
+  eq(nr('9').querySelector('.anz'), null, 'andere Kachel ohne Zähler');
+  const punkte = $$('.erfassung .tor-bereich .punkt'); eq(punkte.length, 1); ok(punkte[0].classList.contains('neu'), 'Aufpop-Klasse am neuen Punkt');
+  klick(knopf('Rückgängig')); await sleep(80);
+  eq(nr('7').querySelector('.anz'), null, 'Zähler weg nach Rückgängig');
+});

@@ -58,7 +58,7 @@ SZ.Analyse = (() => {
     const ms = await DB.alleMannschaften();
     const heim = ms.find(m => m.id === spiel.heimId) || null, gast = ms.find(m => m.id === spiel.gastId) || null;
     if (!heim) return SZ.UI.leer('Die analysierte Mannschaft fehlt (gelöscht?).');
-    const st = { werfende: heim, gewaehlt: null, offen: null, letzter: null, optionenOffen: false };
+    const st = { werfende: heim, gewaehlt: null, offen: null, letzter: null, optionenOffen: false, frisch: null };
     const wuerfe = () => spiel.ereignisse.filter(e => e.typ === 'wurf');
     const letzterWurf = () => { const ws = wuerfe(); return ws.length ? ws[ws.length - 1] : null; };
     st.letzter = letzterWurf();
@@ -77,7 +77,7 @@ SZ.Analyse = (() => {
       el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.533 }, laufweg: [], situation: '7m' }) } }, '7 m'),
       el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.45 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
     const torBereich = el('div', { class: 'tor-bereich' });
-    const torSeite = el('div', { class: 'tor-seite' },
+    const torAktionen = el('div', { class: 'tor-aktionen' },
       el('button', { class: 'knopf klein', on: { click: () => speichereWurf(null, null, 'geblockt') } }, 'geblockt'),
       el('button', { class: 'knopf klein still', on: { click: () => speichereWurf(null, null, null) } }, 'nicht erkennbar'));
     const optionen = el('div', { class: 'optionen' });
@@ -85,7 +85,7 @@ SZ.Analyse = (() => {
       el('button', { class: 'knopf klein still', on: { click: rueckgaengig } }, '↶ Rückgängig'),
       el('button', { class: 'knopf klein still', on: { click: zeigeListe } }, 'Liste'),
       gast ? el('button', { class: 'knopf klein still umschalter', on: { click: () => { st.werfende = andere(); st.gewaehlt = null; st.offen = null; zeichneAlles(); } } }, 'Werfer: ') : null);
-    root.append(kopf, nummern, el('div', { class: 'feld-zeile' }, feldBereich, feldSeite), el('div', { class: 'tor-zeile' }, torBereich, torSeite), optionen, fuss);
+    root.append(kopf, nummern, el('div', { class: 'feld-zeile' }, feldBereich, feldSeite), el('div', { class: 'tor-zeile' }, torBereich), torAktionen, optionen, fuss);
 
     function fertig() { SZ.UI.gehe('#/gegner/' + heim.id); }
 
@@ -93,7 +93,11 @@ SZ.Analyse = (() => {
     function zeichneNummern() {
       nummern.innerHTML = '';
       const sp = st.werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer);
-      for (const s of sp) nummern.appendChild(el('button', { class: 'nummer' + (st.gewaehlt && st.gewaehlt.id === s.id ? ' aktiv' : ''), title: s.name || '', on: { click: () => { st.gewaehlt = s; zeichneNummern(); zeichneTor(); } } }, el('span', { class: 'n' }, String(s.nummer)), s.name ? el('small', {}, s.name.split(' ').pop()) : null));
+      const alleW = wuerfe();
+      for (const s of sp) {
+        const anz = alleW.filter(w => w.spielerId === s.id).length;
+        nummern.appendChild(el('button', { class: 'nummer' + (st.gewaehlt && st.gewaehlt.id === s.id ? ' aktiv' : ''), title: s.name || '', on: { click: () => { st.gewaehlt = s; zeichneNummern(); zeichneTor(); } } }, anz ? el('span', { class: 'anz' }, String(anz)) : null, el('span', { class: 'n' }, String(s.nummer)), s.name ? el('small', {}, s.name.split(' ').pop()) : null));
+      }
       nummern.appendChild(el('button', { class: 'nummer nummer-neu', 'aria-label': 'Spieler anlegen', on: { click: async () => {
         const vorher = st.werfende.spieler.length;
         if (await SZ.Mehr.spielerBearbeiten(st.werfende, null)) {
@@ -141,6 +145,7 @@ SZ.Analyse = (() => {
       const meine = st.gewaehlt ? wuerfe().filter(w => w.spielerId === st.gewaehlt.id) : [];
       torBereich.innerHTML = G.tor({ wuerfe: meine, klasse: 'erf-tor' });
       const svg = torBereich.firstElementChild;
+      if (st.frisch) { const p = svg.querySelector('.punkt[data-id="' + st.frisch + '"]'); if (p) p.classList.add('neu'); st.frisch = null; }
       let down = null;
       svg.addEventListener('pointerdown', e => { e.preventDefault(); down = { x: e.clientX, y: e.clientY }; });
       svg.addEventListener('pointerup', e => {
@@ -163,10 +168,11 @@ SZ.Analyse = (() => {
       if (!st.offen) { toast('Erst Wurfposition auf dem Feld tippen'); return; }
       const w = D.neuerWurf({ mannschaftId: st.werfende.id, spielerId: st.gewaehlt.id, nummer: st.gewaehlt.nummer, name: st.gewaehlt.name, pos: { x: Math.round(st.offen.pos.x * 1000) / 1000, y: Math.round(st.offen.pos.y * 1000) / 1000 }, ziel, alu, laufweg: st.offen.laufweg || [], situation: st.offen.situation || null, ergebnis: ergebnisFest !== undefined ? ergebnisFest : D.ergebnisAusZiel(ziel, alu), wurfarm: null });
       spiel.ereignisse.push(w);
-      st.letzter = w; st.offen = null;
+      st.letzter = w; st.offen = null; st.frisch = w.id;
       await speichern();
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) { /* nicht verfügbar */ } }
       root.classList.remove('blitz'); void root.offsetWidth; root.classList.add('blitz');
-      zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+      zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
     }
     async function rueckgaengig() {
       const l = letzterWurf();
@@ -175,7 +181,7 @@ SZ.Analyse = (() => {
       st.letzter = letzterWurf();
       await speichern();
       toast('Wurf entfernt');
-      zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+      zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
     }
     function zeichneZaehler() { const n = wuerfe().length; zaehler.textContent = n + (n === 1 ? ' Wurf' : ' Würfe'); }
 
@@ -227,7 +233,7 @@ SZ.Analyse = (() => {
             const ok = await frage('Diesen Wurf löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }]);
             if (!ok) return;
             spiel.ereignisse = spiel.ereignisse.filter(e => e.id !== w.id); st.letzter = letzterWurf(); await speichern();
-            dlg.schliessen(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+            dlg.schliessen(); zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
           } } }, '✕')));
       });
       inhalt.appendChild(el('div', { class: 'dialog-knoepfe' }, el('button', { class: 'knopf', on: { click: () => dlg.schliessen() } }, 'Schließen')));

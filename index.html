@@ -167,18 +167,24 @@ svg.verlauf{display:block;width:100%;height:160px}
 .zaehler{font-size:13px;font-weight:700;padding:3px 8px;border-radius:9px;background:var(--gelb);color:#10233f}
 .nummernleiste{display:flex;gap:6px;overflow-x:auto;padding:8px;scrollbar-width:none;background:var(--leiste);border-bottom:1px solid var(--rand)}
 .nummernleiste::-webkit-scrollbar{display:none}
-.nummer{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;height:52px;padding:0 8px;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--fg);font-size:22px;font-weight:800;line-height:1}
-.nummer small{font-size:10px;font-weight:500;color:var(--dezent);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nummer{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:60px;height:60px;padding:0 8px;border:2px solid var(--rand);border-radius:12px;background:var(--karte);color:var(--fg);font-size:22px;font-weight:800;line-height:1}
+.nummer .anz{position:absolute;top:3px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--blau);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.nummer.aktiv .anz{background:#10233f;color:#fff}
+.nummer small{font-size:11px;font-weight:500;color:var(--dezent);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nummer.aktiv{background:var(--gelb);border-color:var(--gelb);color:#10233f}
 .nummer.aktiv small{color:#10233f}
 .nummer-neu{color:var(--blau);border-style:dashed}
 .feld-zeile,.tor-zeile{display:flex;gap:6px;padding:6px 8px 0;align-items:stretch}
+.tor-aktionen{display:flex;gap:6px;padding:6px 8px 0}
+.tor-aktionen .knopf{flex:1}
 .feld-bereich,.tor-bereich{flex:1;min-width:0;border-radius:12px;overflow:hidden;box-shadow:var(--schatten)}
 .feld-seite,.tor-seite{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;width:84px;flex:none}
 .feld-seite .knopf,.tor-seite .knopf{padding:0 4px;font-size:12px;min-height:44px;white-space:normal;line-height:1.1}
 .offen-markierung{fill:rgba(243,198,46,.35);stroke:var(--gelb);stroke-width:3}
 .offen-weg{stroke:var(--gelb);stroke-dasharray:none;stroke-width:4}
 .erf-feld .wurf{opacity:.55;r:4.5}
+.punkt.neu>*{transform-box:fill-box;transform-origin:center;animation:punkt-pop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes punkt-pop{0%{transform:scale(0)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 .optionen{margin:6px 8px 0;background:var(--karte);border-radius:12px;box-shadow:var(--schatten);padding:0 10px 4px}
 .optionen-kopf{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;background:transparent;color:var(--fg);font-size:13px;text-align:left}
 .optionen-kopf .auf{color:var(--dezent);font-size:16px}
@@ -1075,7 +1081,7 @@ SZ.Analyse = (() => {
     const ms = await DB.alleMannschaften();
     const heim = ms.find(m => m.id === spiel.heimId) || null, gast = ms.find(m => m.id === spiel.gastId) || null;
     if (!heim) return SZ.UI.leer('Die analysierte Mannschaft fehlt (gelöscht?).');
-    const st = { werfende: heim, gewaehlt: null, offen: null, letzter: null, optionenOffen: false };
+    const st = { werfende: heim, gewaehlt: null, offen: null, letzter: null, optionenOffen: false, frisch: null };
     const wuerfe = () => spiel.ereignisse.filter(e => e.typ === 'wurf');
     const letzterWurf = () => { const ws = wuerfe(); return ws.length ? ws[ws.length - 1] : null; };
     st.letzter = letzterWurf();
@@ -1094,7 +1100,7 @@ SZ.Analyse = (() => {
       el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.533 }, laufweg: [], situation: '7m' }) } }, '7 m'),
       el('button', { class: 'knopf klein gelb', on: { click: () => setzeOffen({ pos: { x: 0.5, y: 0.45 }, laufweg: [], situation: 'tempo' }) } }, 'Gegenstoß'));
     const torBereich = el('div', { class: 'tor-bereich' });
-    const torSeite = el('div', { class: 'tor-seite' },
+    const torAktionen = el('div', { class: 'tor-aktionen' },
       el('button', { class: 'knopf klein', on: { click: () => speichereWurf(null, null, 'geblockt') } }, 'geblockt'),
       el('button', { class: 'knopf klein still', on: { click: () => speichereWurf(null, null, null) } }, 'nicht erkennbar'));
     const optionen = el('div', { class: 'optionen' });
@@ -1102,7 +1108,7 @@ SZ.Analyse = (() => {
       el('button', { class: 'knopf klein still', on: { click: rueckgaengig } }, '↶ Rückgängig'),
       el('button', { class: 'knopf klein still', on: { click: zeigeListe } }, 'Liste'),
       gast ? el('button', { class: 'knopf klein still umschalter', on: { click: () => { st.werfende = andere(); st.gewaehlt = null; st.offen = null; zeichneAlles(); } } }, 'Werfer: ') : null);
-    root.append(kopf, nummern, el('div', { class: 'feld-zeile' }, feldBereich, feldSeite), el('div', { class: 'tor-zeile' }, torBereich, torSeite), optionen, fuss);
+    root.append(kopf, nummern, el('div', { class: 'feld-zeile' }, feldBereich, feldSeite), el('div', { class: 'tor-zeile' }, torBereich), torAktionen, optionen, fuss);
 
     function fertig() { SZ.UI.gehe('#/gegner/' + heim.id); }
 
@@ -1110,7 +1116,11 @@ SZ.Analyse = (() => {
     function zeichneNummern() {
       nummern.innerHTML = '';
       const sp = st.werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer);
-      for (const s of sp) nummern.appendChild(el('button', { class: 'nummer' + (st.gewaehlt && st.gewaehlt.id === s.id ? ' aktiv' : ''), title: s.name || '', on: { click: () => { st.gewaehlt = s; zeichneNummern(); zeichneTor(); } } }, el('span', { class: 'n' }, String(s.nummer)), s.name ? el('small', {}, s.name.split(' ').pop()) : null));
+      const alleW = wuerfe();
+      for (const s of sp) {
+        const anz = alleW.filter(w => w.spielerId === s.id).length;
+        nummern.appendChild(el('button', { class: 'nummer' + (st.gewaehlt && st.gewaehlt.id === s.id ? ' aktiv' : ''), title: s.name || '', on: { click: () => { st.gewaehlt = s; zeichneNummern(); zeichneTor(); } } }, anz ? el('span', { class: 'anz' }, String(anz)) : null, el('span', { class: 'n' }, String(s.nummer)), s.name ? el('small', {}, s.name.split(' ').pop()) : null));
+      }
       nummern.appendChild(el('button', { class: 'nummer nummer-neu', 'aria-label': 'Spieler anlegen', on: { click: async () => {
         const vorher = st.werfende.spieler.length;
         if (await SZ.Mehr.spielerBearbeiten(st.werfende, null)) {
@@ -1158,6 +1168,7 @@ SZ.Analyse = (() => {
       const meine = st.gewaehlt ? wuerfe().filter(w => w.spielerId === st.gewaehlt.id) : [];
       torBereich.innerHTML = G.tor({ wuerfe: meine, klasse: 'erf-tor' });
       const svg = torBereich.firstElementChild;
+      if (st.frisch) { const p = svg.querySelector('.punkt[data-id="' + st.frisch + '"]'); if (p) p.classList.add('neu'); st.frisch = null; }
       let down = null;
       svg.addEventListener('pointerdown', e => { e.preventDefault(); down = { x: e.clientX, y: e.clientY }; });
       svg.addEventListener('pointerup', e => {
@@ -1180,10 +1191,11 @@ SZ.Analyse = (() => {
       if (!st.offen) { toast('Erst Wurfposition auf dem Feld tippen'); return; }
       const w = D.neuerWurf({ mannschaftId: st.werfende.id, spielerId: st.gewaehlt.id, nummer: st.gewaehlt.nummer, name: st.gewaehlt.name, pos: { x: Math.round(st.offen.pos.x * 1000) / 1000, y: Math.round(st.offen.pos.y * 1000) / 1000 }, ziel, alu, laufweg: st.offen.laufweg || [], situation: st.offen.situation || null, ergebnis: ergebnisFest !== undefined ? ergebnisFest : D.ergebnisAusZiel(ziel, alu), wurfarm: null });
       spiel.ereignisse.push(w);
-      st.letzter = w; st.offen = null;
+      st.letzter = w; st.offen = null; st.frisch = w.id;
       await speichern();
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (x) { /* nicht verfügbar */ } }
       root.classList.remove('blitz'); void root.offsetWidth; root.classList.add('blitz');
-      zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+      zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
     }
     async function rueckgaengig() {
       const l = letzterWurf();
@@ -1192,7 +1204,7 @@ SZ.Analyse = (() => {
       st.letzter = letzterWurf();
       await speichern();
       toast('Wurf entfernt');
-      zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+      zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
     }
     function zeichneZaehler() { const n = wuerfe().length; zaehler.textContent = n + (n === 1 ? ' Wurf' : ' Würfe'); }
 
@@ -1244,7 +1256,7 @@ SZ.Analyse = (() => {
             const ok = await frage('Diesen Wurf löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }]);
             if (!ok) return;
             spiel.ereignisse = spiel.ereignisse.filter(e => e.id !== w.id); st.letzter = letzterWurf(); await speichern();
-            dlg.schliessen(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
+            dlg.schliessen(); zeichneNummern(); zeichneFeld(); zeichneTor(); zeichneOptionen(); zeichneZaehler();
           } } }, '✕')));
       });
       inhalt.appendChild(el('div', { class: 'dialog-knoepfe' }, el('button', { class: 'knopf', on: { click: () => dlg.schliessen() } }, 'Schließen')));
@@ -2009,7 +2021,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261221-184023' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-084032' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2198,7 +2210,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261221-184023';
+SZ.VERSION = '20261222-084032';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

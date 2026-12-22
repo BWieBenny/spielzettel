@@ -242,3 +242,33 @@ test('Datei: Export → Import behält ort eines Auswärtsspiels', () => {
   const erg = D2().wendeImportAn(leer(), d, alleNeu(D2().planeImport(leer(), d)));
   eq(erg.spiele.length, 1); eq(erg.spiele[0].ort, 'auswaerts');
 });
+
+// Dateien ohne id (z. B. von Claude erzeugt): Platzhalter-IDs dürfen weder gespeichert werden noch Treffer auslösen
+async function ohneIds() {
+  const d = await beispiel();
+  d.spiele.forEach(s => { delete s.id; (s.ereignisse || []).forEach(e => { delete e.id; delete e.spielerId; delete e.mannschaftId; }); });
+  d.mannschaften.forEach(m => { delete m.id; (m.spieler || []).forEach(s => delete s.id); });
+  return d;
+}
+test('Datei ohne id: gespeichertes Spiel bekommt echte ID, zweite Datei ohne id wird neu angelegt', async () => {
+  const d1 = await ohneIds();
+  const erg1 = D2().wendeImportAn(leer(), d1, alleNeu(D2().planeImport(leer(), d1)));
+  ok(erg1.spiele.every(s => !String(s.id).startsWith('datei-')), 'Platzhalter-ID gespeichert: ' + erg1.spiele.map(s => s.id).join(','));
+  const d2 = await ohneIds(); d2.spiele = [d2.spiele[0]]; d2.spiele[0].datum = '2026-12-19'; d2.spiele[0].notiz = 'zweite Datei';
+  const plan2 = D2().planeImport(erg1, d2);
+  eq(plan2.spiele[0].status, 'neu');
+  const erg2 = D2().wendeImportAn(erg1, d2, alleNeu(plan2));
+  eq(erg2.spiele.length, erg1.spiele.length + 1);
+  ok(!erg2.spiele.some(s => s.notiz.startsWith('(Kopie)')), 'kein Spiel darf als Kopie markiert sein');
+});
+test('Datei ohne id: auch bei vorhandenem Alt-Spiel mit ID datei-sp0 wird neu angelegt, nicht kopiert', async () => {
+  const alt = D2().neuesSpiel({ art: 'analyse', datum: '2026-12-05', heimName: 'Alt', gastName: 'Älter', id: 'datei-sp0' });
+  const lokal = { mannschaften: [], spiele: [alt] };
+  const d = await ohneIds(); d.spiele = [d.spiele[0]];
+  const plan = D2().planeImport(lokal, d);
+  eq(plan.spiele[0].status, 'neu');
+  const erg = D2().wendeImportAn(lokal, d, alleNeu(plan));
+  eq(erg.spiele.length, 2);
+  const neu = erg.spiele.find(s => s.id !== 'datei-sp0');
+  ok(neu && !neu.notiz.startsWith('(Kopie)') && !String(neu.id).startsWith('datei-'), 'neues Spiel: ' + JSON.stringify(neu && { id: neu.id, notiz: neu.notiz }));
+});

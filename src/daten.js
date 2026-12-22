@@ -156,11 +156,14 @@ SZ.Daten = (() => {
     d.spiele.forEach((s, i) => { if (!s.id) s.id = 'datei-sp' + i; });
     return d;
   }
+  // Spiele, die in der Datei keine id hatten: nur Platzhalter-ID (nie als vorhanden werten, nie speichern)
+  const platzhalterSpiele = datei => new Set((datei.spiele || []).map((s, i) => (s && s.id ? null : 'datei-sp' + i)).filter(Boolean));
 
   function planeImport(lokal, datei) {
     const d = dateiMitIds(datei);
     const lokalIds = new Set(lokal.spiele.map(s => s.id));
-    const spiele = d.spiele.map(spiel => ({ spiel, status: lokalIds.has(spiel.id) ? 'vorhanden' : 'neu' }));
+    const ph = platzhalterSpiele(datei);
+    const spiele = d.spiele.map(spiel => ({ spiel, status: !ph.has(spiel.id) && lokalIds.has(spiel.id) ? 'vorhanden' : 'neu' }));
     const mannschaften = d.mannschaften.map(dm => {
       const n = normName(dm.name);
       const gleicheArt = lokal.mannschaften.filter(m => !!m.eigene === !!dm.eigene);
@@ -223,14 +226,15 @@ SZ.Daten = (() => {
       return s.id;
     };
     const ent = (entscheidungen && entscheidungen.spiele) || {};
+    const ph = platzhalterSpiele(datei);
     for (const ds of d.spiele) {
-      const vorhanden = lokal.spiele.findIndex(s => s.id === ds.id);
+      const vorhanden = ph.has(ds.id) ? -1 : lokal.spiele.findIndex(s => s.id === ds.id);
       let modus = ent[ds.id];
       if (vorhanden >= 0) { if (!modus || modus === 'neu') modus = 'kopie'; if (modus === 'ueberspringen') continue; }
       else modus = 'neu';
       const heim = (ds.heimId && mId[ds.heimId]) || nachName[normName(ds.heimName)] || (ds.heimId ? lokal.mannschaften.find(m => m.id === ds.heimId) : null) || null;
       const gast = (ds.gastId && mId[ds.gastId]) || nachName[normName(ds.gastName)] || (ds.gastId ? lokal.mannschaften.find(m => m.id === ds.gastId) : null) || null;
-      const spiel = neuesSpiel({ art: ds.art, datum: ds.datum, heimId: heim ? heim.id : null, gastId: gast ? gast.id : null, heimName: ds.heimName || (heim && heim.name) || '', gastName: ds.gastName || (gast && gast.name) || '', saison: ds.saison || '', quelle: ds.quelle || '', von: ds.von || datei.von || '', id: modus === 'kopie' ? uuid() : ds.id });
+      const spiel = neuesSpiel({ art: ds.art, datum: ds.datum, heimId: heim ? heim.id : null, gastId: gast ? gast.id : null, heimName: ds.heimName || (heim && heim.name) || '', gastName: ds.gastName || (gast && gast.name) || '', saison: ds.saison || '', quelle: ds.quelle || '', von: ds.von || datei.von || '', id: modus === 'kopie' || ph.has(ds.id) ? uuid() : ds.id });
       spiel.endstand = ds.endstand == null ? null : ds.endstand;
       spiel.notiz = (modus === 'kopie' ? '(Kopie) ' : '') + (ds.notiz || '');
       if (ds.kader) spiel.kader = ds.kader.map(x => sId[x] || x);

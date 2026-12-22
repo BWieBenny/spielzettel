@@ -247,7 +247,8 @@ SZ.Live = (() => {
     // Ergebnis, Position oder Löschen eines Ereignisses; schließt nach jeder Änderung und zeichnet neu
     function aendern(e, nachher) {
       const inhalt = el('div', { class: 'ereignis-aendern' }, el('h2', {}, 'Ändern'), el('p', { class: 'hinweis' }, beschreibe(e)));
-      const fertig = async () => { await speichern(); dlg.schliessen(); zeichneAlles(); if (nachher) nachher(); };
+      const fertig = async () => { await speichern(); versteckeChips(); dlg.schliessen(); zeichneAlles(); if (nachher) nachher(); };
+      const zurueck = () => { dlg.schliessen(); if (nachher) nachher(); };
       if (e.art === 'wurf') inhalt.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Ergebnis'), el('div', { class: 'chips' }, D.ERGEBNISSE.map(x => el('button', { class: 'chip' + (e.ergebnis === x ? ' aktiv' : ''), on: { click: () => { e.ergebnis = x; fertig(); } } }, ERG_TEXT[x])))));
       if (e.art === 'wurf' || e.art === 'parade' || e.art === 'gegentor') inhalt.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Woher?'), el('div', { class: 'chips' }, D.LIVE_POSITIONEN.map(p => el('button', { class: 'chip' + (e.position === p ? ' aktiv' : ''), on: { click: () => { e.position = e.position === p ? null : p; fertig(); } } }, POS_TEXT[p])))));
       if (e.art === 'wurf' || e.art === 'fehler' || e.art === 'zeitstrafe' || e.art === 'gelb' || e.art === 'rot') {
@@ -256,8 +257,8 @@ SZ.Live = (() => {
       }
       inhalt.appendChild(el('div', { class: 'dialog-knoepfe' },
         el('button', { class: 'knopf still gefahr-text', on: { click: async () => { if (!await frage('„' + beschreibe(e) + '“ löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }])) return; spiel.ereignisse = spiel.ereignisse.filter(x => x.id !== e.id); fertig(); } } }, 'Löschen'),
-        el('button', { class: 'knopf', on: { click: () => dlg.schliessen() } }, 'Schließen')));
-      const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => {} });
+        el('button', { class: 'knopf', on: { click: zurueck } }, 'Schließen')));
+      const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => { if (nachher) nachher(); } });
     }
     function zeigeChips(ev) {
       versteckeChips();
@@ -325,5 +326,5 @@ SZ.Live = (() => {
     SZ.UI.route('#/live/:spielId', seiteErfassung, { vollbild: true, ohneKopf: true });
     SZ.UI.route('#/live/:spielId/auswertung', seiteAuswertung, { titel: 'Spielbericht', zurueck: '#/live' });
   }
-  return { routen, zustand, uhrStart, uhrPause, uhrSetze, fuegeEreignisHinzu, entferneLetztes, formatZeit, neuesSpiel, POS_TEXT };
+  return { routen, zustand, uhrStart, uhrPause, uhrSetze, fuegeEreignisHinzu, entferneLetztes, formatZeit, neuesSpiel, standText, namenText, POS_TEXT };
 })();

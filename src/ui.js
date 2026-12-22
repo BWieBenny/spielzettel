@@ -90,7 +90,8 @@ SZ.UI = (() => {
   let gestartet = false;
   function start() {
     theme(theme());
-    if (!gestartet) { window.addEventListener('hashchange', render); gestartet = true; }
+    // iOS Safari zeigt :active beim Tippen nur, wenn irgendwo ein touchstart-Handler hängt
+    if (!gestartet) { window.addEventListener('hashchange', render); document.addEventListener('touchstart', () => {}, { passive: true }); gestartet = true; }
     return render();
   }
 

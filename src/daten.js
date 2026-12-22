@@ -235,6 +235,7 @@ SZ.Daten = (() => {
       spiel.notiz = (modus === 'kopie' ? '(Kopie) ' : '') + (ds.notiz || '');
       if (ds.kader) spiel.kader = ds.kader.map(x => sId[x] || x);
       if (ds.uhr) spiel.uhr = klon(ds.uhr);
+      if (ds.ort === 'heim' || ds.ort === 'auswaerts') spiel.ort = ds.ort;
       spiel.angelegt = ds.angelegt || spiel.angelegt;
       spiel.eingelesenVon = datei.von || '';
       spiel.ereignisse = (ds.ereignisse || []).map(e => {

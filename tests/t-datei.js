@@ -232,3 +232,13 @@ test('pruefeDatei: Musterspiel ist gültig und hat 40 Würfe je Mannschaft', asy
   ok(ws.filter(w => w.laufweg.length >= 2).length >= 10, 'zu wenige Laufwege');
   ok(ws.some(w => w.ergebnis === 'tor') && ws.some(w => w.ergebnis === 'gehalten') && ws.some(w => w.ergebnis === 'vorbei'), 'Ergebnisse einseitig');
 });
+
+test('Datei: Export → Import behält ort eines Auswärtsspiels', () => {
+  const m = D2().neueMannschaft({ name: 'TSV Eigene', eigene: true });
+  const s = D2().neuesSpiel({ art: 'live', datum: '2026-12-05', heimId: m.id, heimName: m.name, gastName: 'HSG Gast' });
+  s.ort = 'auswaerts';
+  const d = D2().exportiere({ mannschaften: [m], spiele: [s], von: 'Benny' });
+  ok(D2().pruefeDatei(d).ok, 'Datei gültig');
+  const erg = D2().wendeImportAn(leer(), d, alleNeu(D2().planeImport(leer(), d)));
+  eq(erg.spiele.length, 1); eq(erg.spiele[0].ort, 'auswaerts');
+});

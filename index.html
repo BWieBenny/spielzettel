@@ -55,8 +55,8 @@ a{color:var(--blau)}
 .kopf-aktionen .knopf{min-height:40px;padding:0 12px;background:rgba(255,255,255,.14);color:#fff}
 
 .inhalt{padding:12px 12px calc(var(--tab-h) + 16px + env(safe-area-inset-bottom))}
-.inhalt.wechsel{animation:einblenden .2s ease-out}
-@keyframes einblenden{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.inhalt.wechsel{animation:seite-ein .2s ease-out}
+@keyframes seite-ein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){ .inhalt.wechsel{animation:none} .punkt.neu>*{animation:none} }
 #app.vollbild .inhalt{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 
@@ -276,6 +276,8 @@ svg.verlauf{display:block;width:100%;height:160px}
 .torhueter-block .knopf.wechsel{min-height:56px}
 .spieler-raster{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 8px}
 @media (min-width:640px){.spieler-raster{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+.aktions-platz{position:sticky;bottom:0;z-index:5}
+.aktions-platz:not(:empty){padding-bottom:4px;background:linear-gradient(to bottom,transparent,var(--bg) 14px)}
 .zuletzt-platz{padding:0 8px}
 .zuletzt{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--karte);box-shadow:var(--schatten);border-left:5px solid var(--blau)}
 .zuletzt .haupt{flex:1;font-size:13px;min-width:0}
@@ -337,6 +339,8 @@ svg.verlauf{display:block;width:100%;height:160px}
 .druck-notiz{margin-top:8px;padding:8px 10px;border-left:4px solid #f3c62e;background:#fff9e3}
 .druck-notiz p{margin:2px 0 0}
 @media print{
+  /* Druck immer hell, auch bei erzwungenem oder System-Dunkel */
+  :root,:root[data-theme=dunkel]{color-scheme:light;--bg:#fff;--fg:#111;--karte:#fff;--rand:#cfd9e8;--dezent:#555;--leiste:#fff;--offen:#7a8aa3;--still-fg:#1f5fc4;--feld-boden:#2a6fd1;--tor-rand:#d6dfeb;--tor-innen:#f7f9fc;--tor-boden:#b9c6d8;--punkt-rand:#fff;--punkt-finte:#10233f;--linie-eigene:#1f5fc4}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{background:#fff!important;color:#000!important}
   .tabs,.kopf,.druck-knoepfe,.toast,.dialog-hinter,.knopf,.knopf-reihe,.auswahl-leiste{display:none!important}
@@ -587,6 +591,7 @@ SZ.Daten = (() => {
       spiel.notiz = (modus === 'kopie' ? '(Kopie) ' : '') + (ds.notiz || '');
       if (ds.kader) spiel.kader = ds.kader.map(x => sId[x] || x);
       if (ds.uhr) spiel.uhr = klon(ds.uhr);
+      if (ds.ort === 'heim' || ds.ort === 'auswaerts') spiel.ort = ds.ort;
       spiel.angelegt = ds.angelegt || spiel.angelegt;
       spiel.eingelesenVon = datei.von || '';
       spiel.ereignisse = (ds.ereignisse || []).map(e => {
@@ -990,7 +995,8 @@ SZ.UI = (() => {
   let gestartet = false;
   function start() {
     theme(theme());
-    if (!gestartet) { window.addEventListener('hashchange', render); gestartet = true; }
+    // iOS Safari zeigt :active beim Tippen nur, wenn irgendwo ein touchstart-Handler hängt
+    if (!gestartet) { window.addEventListener('hashchange', render); document.addEventListener('touchstart', () => {}, { passive: true }); gestartet = true; }
     return render();
   }
 
@@ -1277,7 +1283,7 @@ SZ.Analyse = (() => {
         el('div', { class: 'chips' }, werte.map(v => el('button', { class: 'chip' + (w[feld] === v ? ' aktiv' : ''), on: { click: async () => { w[feld] = w[feld] === v ? null : v; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v] || String(v)))));
       const werfende = ms.find(x => x.id === w.mannschaftId) || st.werfende;
       optionen.append(
-        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Werfer'), el('div', { class: 'chips scroll werfer-chips' }, werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer).map(s => el('button', { class: 'chip' + (w.spielerId === s.id ? ' aktiv' : ''), on: { click: async () => { w.spielerId = s.id; w.nummer = s.nummer; w.name = s.name; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, String(s.nummer) + (s.name ? ' ' + s.name.split(' ').pop() : ''))))),
+        el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Werfer'), el('div', { class: 'chips scroll werfer-chips' }, werfende.spieler.slice().sort((a, b) => a.nummer - b.nummer).map(s => el('button', { class: 'chip' + (w.spielerId === s.id ? ' aktiv' : ''), on: { click: async () => { w.spielerId = s.id; w.nummer = s.nummer; w.name = s.name; await speichern(); zeichneNummern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, String(s.nummer) + (s.name ? ' ' + s.name.split(' ').pop() : ''))))),
         el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Ergebnis'), el('div', { class: 'chips' },
           ...D.ERGEBNISSE.map(v => el('button', { class: 'chip' + (w.ergebnis === v ? ' aktiv' : ''), on: { click: async () => { w.ergebnis = w.ergebnis === v ? null : v; if (w.ergebnis !== 'alu') w.alu = null; await speichern(); zeichneOptionen(); zeichneTor(); zeichneFeld(); } } }, D.BESCHRIFTUNG[v])),
           ...D.ALU.map(v => el('button', { class: 'chip' + (w.alu === v ? ' aktiv' : ''), on: { click: async () => { if (w.alu === v) { w.alu = null; if (w.ergebnis === 'alu') w.ergebnis = null; } else { w.alu = v; w.ergebnis = 'alu'; if (w.ziel) { if (v === 'pfostenL') w.ziel.x = 0; else if (v === 'pfostenR') w.ziel.x = 1; else w.ziel.y = 0; } } await speichern(); zeichneOptionen(); zeichneTor(); } } }, D.BESCHRIFTUNG[v])))),
@@ -1447,8 +1453,14 @@ SZ.Gegner = (() => {
   function werferkarte(m, sp, w, spiele, { ansicht = 'tor', onAnsicht = null } = {}) {
     const b = w.bild;
     const k = el('div', { class: 'werferkarte' });
+    // Tipp auf einen Punkt; daneben getippt gilt der nächste Punkt im Umkreis von 18 px (Wurfpositionen im Feld sind klein)
     const punktInfo = e => {
-      const p = e.target.closest('.punkt, .wurf'); if (!p) return;
+      let p = e.target.closest('.punkt, .wurf');
+      if (!p) {
+        let best = 18 * 18;
+        for (const k of e.currentTarget.querySelectorAll('.punkt, .wurf')) { const r = k.getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY, d = dx * dx + dy * dy; if (d < best) { best = d; p = k; } }
+        if (!p) return;
+      }
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
       toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);
@@ -1756,7 +1768,8 @@ SZ.Live = (() => {
     // Ergebnis, Position oder Löschen eines Ereignisses; schließt nach jeder Änderung und zeichnet neu
     function aendern(e, nachher) {
       const inhalt = el('div', { class: 'ereignis-aendern' }, el('h2', {}, 'Ändern'), el('p', { class: 'hinweis' }, beschreibe(e)));
-      const fertig = async () => { await speichern(); dlg.schliessen(); zeichneAlles(); if (nachher) nachher(); };
+      const fertig = async () => { await speichern(); versteckeChips(); dlg.schliessen(); zeichneAlles(); if (nachher) nachher(); };
+      const zurueck = () => { dlg.schliessen(); if (nachher) nachher(); };
       if (e.art === 'wurf') inhalt.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Ergebnis'), el('div', { class: 'chips' }, D.ERGEBNISSE.map(x => el('button', { class: 'chip' + (e.ergebnis === x ? ' aktiv' : ''), on: { click: () => { e.ergebnis = x; fertig(); } } }, ERG_TEXT[x])))));
       if (e.art === 'wurf' || e.art === 'parade' || e.art === 'gegentor') inhalt.appendChild(el('div', { class: 'optionen-gruppe' }, el('span', { class: 'optionen-titel' }, 'Woher?'), el('div', { class: 'chips' }, D.LIVE_POSITIONEN.map(p => el('button', { class: 'chip' + (e.position === p ? ' aktiv' : ''), on: { click: () => { e.position = e.position === p ? null : p; fertig(); } } }, POS_TEXT[p])))));
       if (e.art === 'wurf' || e.art === 'fehler' || e.art === 'zeitstrafe' || e.art === 'gelb' || e.art === 'rot') {
@@ -1765,8 +1778,8 @@ SZ.Live = (() => {
       }
       inhalt.appendChild(el('div', { class: 'dialog-knoepfe' },
         el('button', { class: 'knopf still gefahr-text', on: { click: async () => { if (!await frage('„' + beschreibe(e) + '“ löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }])) return; spiel.ereignisse = spiel.ereignisse.filter(x => x.id !== e.id); fertig(); } } }, 'Löschen'),
-        el('button', { class: 'knopf', on: { click: () => dlg.schliessen() } }, 'Schließen')));
-      const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => {} });
+        el('button', { class: 'knopf', on: { click: zurueck } }, 'Schließen')));
+      const dlg = SZ.UI.dialog(inhalt, { onAbbruch: () => { if (nachher) nachher(); } });
     }
     function zeigeChips(ev) {
       versteckeChips();
@@ -1834,7 +1847,7 @@ SZ.Live = (() => {
     SZ.UI.route('#/live/:spielId', seiteErfassung, { vollbild: true, ohneKopf: true });
     SZ.UI.route('#/live/:spielId/auswertung', seiteAuswertung, { titel: 'Spielbericht', zurueck: '#/live' });
   }
-  return { routen, zustand, uhrStart, uhrPause, uhrSetze, fuegeEreignisHinzu, entferneLetztes, formatZeit, neuesSpiel, POS_TEXT };
+  return { routen, zustand, uhrStart, uhrPause, uhrSetze, fuegeEreignisHinzu, entferneLetztes, formatZeit, neuesSpiel, standText, namenText, POS_TEXT };
 })();
 </script>
 <script>
@@ -1948,7 +1961,7 @@ SZ.Spiele = (() => {
         liste.appendChild(el('div', { class: 'zeile tippbar spiel-zeile', on: { click: e => { if (e.target.closest('input')) return; if (zustand.auswahl) { const c = e.currentTarget.querySelector('input'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); return; } SZ.UI.gehe(ziel); } } },
           zustand.auswahl ? el('input', { type: 'checkbox', checked: zustand.gewaehlt.has(s.id), on: { change: e => { if (e.target.checked) zustand.gewaehlt.add(s.id); else zustand.gewaehlt.delete(s.id); zeichneAktionen(); } } }) : el('span', { class: 'art-symbol ' + s.art }, s.art === 'analyse' ? 'A' : 'L'),
           el('div', { class: 'haupt' },
-            el('div', { class: 'titel' }, (s.heimName || name(s.heimId) || '?') + (s.gastName || name(s.gastId) ? ' – ' + (s.gastName || name(s.gastId)) : '')),
+            el('div', { class: 'titel' }, s.art === 'live' ? SZ.Live.namenText(s, s.heimName || name(s.heimId)) : (s.heimName || name(s.heimId) || '?') + (s.gastName || name(s.gastId) ? ' – ' + (s.gastName || name(s.gastId)) : '')),
             el('div', { class: 'neben' }, [s.art === 'analyse' ? 'Analyse' : 'Live', SZ.UI.datum(s.datum), n + (n === 1 ? ' Eintrag' : ' Einträge'), s.von || null, s.eingelesenVon ? 'eingelesen von ' + s.eingelesenVon : null, s.saison || null].filter(Boolean).join(' · '))),
           !zustand.auswahl ? el('button', { class: 'knopf klein still', 'aria-label': 'Teilen', on: { click: e => { e.stopPropagation(); teile([s.id]); } } }, '⇪') : null,
           !zustand.auswahl ? el('button', { class: 'knopf klein still gefahr-text', 'aria-label': 'Löschen', on: { click: async e => { e.stopPropagation(); if (await frage('Spiel vom ' + SZ.UI.datum(s.datum) + ' mit ' + n + ' Einträgen löschen?', [{ text: 'Löschen', wert: 1, gefahr: true }])) { await DB.loescheSpiel(s.id); toast('Gelöscht'); SZ.UI.neu(); } } } }, '✕') : null));
@@ -2145,7 +2158,7 @@ SZ.Mehr = (() => {
       (DB.nurSpeicher || st.bestaendig === false) ? el('div', { class: 'warnung' }, DB.nurSpeicher ? 'Dieser Browser bietet keinen dauerhaften Speicher (privater Modus?). Alles geht beim Schließen verloren – teile vorher eine Sicherung.' : 'Der Browser könnte den Speicher bei Platzmangel leeren. Installiere die App auf dem Home-Bildschirm und teile regelmäßig eine Sicherung.') : null,
       el('div', { class: 'zeile' }, el('div', { class: 'haupt' }, el('div', { class: 'titel' }, st.spiele + (st.spiele === 1 ? ' Spiel' : ' Spiele')), el('div', { class: 'neben' }, 'Belegt: ' + mb + ' · Speicher: ' + best))),
       el('p', { class: 'hinweis' }, 'Installation auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“. Android: Menü, „App installieren“.'),
-      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-085414' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
+      el('p', { class: 'hinweis' }, 'Spielzettel ' + (SZ.VERSION && SZ.VERSION !== '20261222-090934' ? SZ.VERSION : 'Entwicklungsstand') + ' · Dateiformat v' + D.VERSION + ' · Anleitung für Claude-Analysen siehe LIESMICH.md')));
     return wrap;
   }
 
@@ -2334,7 +2347,7 @@ SZ.Druck = (() => {
 'use strict';
 /* Spielzettel – Start: Speicher öffnen, Beständigkeit anfordern, Router starten */
 window.SZ = window.SZ || {};
-SZ.VERSION = '20261222-085414';
+SZ.VERSION = '20261222-090934';
 SZ.app = async function () {
   await SZ.DB.oeffne(window.SZ_TEST ? 'spielzettel-test' : 'spielzettel');
   if (!window.SZ_TEST && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

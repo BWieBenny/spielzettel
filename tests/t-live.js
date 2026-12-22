@@ -202,3 +202,70 @@ test('Live: Neues Spiel auswärts mit Im-Tor-Wahl in der Kaderwahl', async () =>
   eq(sp.ort, 'auswaerts'); eq(sp.ereignisse[0].spielerId, tw2.id);
   ok($('.live-kopf .namen').textContent.trim().startsWith('HSG Gast'), 'auswärts steht der Gegner zuerst: ' + $('.live-kopf .namen').textContent);
 });
+
+test('Live: Ändern aus der Ereignisliste – Schließen führt zur Liste zurück', async () => {
+  await liveStart();
+  klick(knopf('Gegentor')); await sleep(80);
+  klick(knopf('Ereignisse')); await sleep(80);
+  klick(knopf('Ändern', $$('.ereignisliste .ereignis-zeile')[0])); await sleep(60);
+  klick(knopf('Schließen', $$('.dialog').pop())); await sleep(80);
+  ok($('.ereignisliste'), 'Liste wieder offen');
+});
+
+test('Live: Löschen über Zuletzt → Ändern versteckt die Positionschips', async () => {
+  await liveStart();
+  klick(kachel(9)); await sleep(30); klick(knopf('Tor', $('.aktionsleiste'))); await sleep(80);
+  ok($('.positionschips'), 'Chips offen');
+  klick(knopf('Ändern', $('.zuletzt'))); await sleep(60);
+  klick(knopf('Löschen', $$('.dialog').pop()));
+  await dialogWahl('Löschen'); await sleep(80);
+  eq($('.positionschips'), null, 'Chips weg'); eq($('.zuletzt'), null, 'Zuletzt weg');
+});
+
+test('Live: Aktionsleiste klebt am unteren Rand (sticky)', async () => {
+  await liveStart();
+  eq(getComputedStyle($('.aktions-platz')).position, 'sticky');
+});
+
+test('Spiele: Auswärtsspiel steht als „Gegner – Eigene“', async () => {
+  await appStart('#/spiele');
+  const e = SZ.Daten.neueMannschaft({ name: 'TSV Eigene', eigene: true }); await SZ.DB.speichereMannschaft(e);
+  const s = SZ.Daten.neuesSpiel({ art: 'live', datum: '2026-12-05', heimId: e.id, heimName: e.name, gastName: 'HSG Gast' }); s.ort = 'auswaerts';
+  await SZ.DB.speichereSpiel(s);
+  SZ.UI.neu(); await sleep(120);
+  const z = $('.spiel-zeile'); ok(z, 'Zeile');
+  ok(z.textContent.includes('HSG Gast – TSV Eigene'), z.textContent);
+});
+
+test('Analyse: Werfer-Chip in der Leiste aktualisiert die Wurfzahl der Nummernkacheln', async () => {
+  await analyseStart();
+  klick(nr('7')); tipp(feldEl(), 0.5, 0.5); await sleep(20); tipp(torEl(), ...torRel({ x: 0.5, y: 0.5 })); await sleep(60);
+  klick($('.optionen-kopf')); await sleep(40);
+  klick($$('.optionen .werfer-chips .chip').find(c => c.textContent.trim().startsWith('9'))); await sleep(80);
+  eq(nr('7').querySelector('.anz'), null, '7 ohne Zähler'); ok(nr('9').querySelector('.anz'), '9 mit Zähler'); eq(nr('9').querySelector('.anz').textContent.trim(), '1');
+});
+
+test('Analyse: Nummernleiste behält die Scrollposition nach Antippen und Wurf', async () => {
+  const { g } = await analyseStart();
+  for (let i = 10; i < 26; i++) g.spieler.push(SZ.Daten.neuerSpieler({ nummer: i }));
+  await SZ.DB.speichereMannschaft(g);
+  SZ.UI.neu(); await sleep(150);
+  const leiste = $('.nummernleiste'); ok(leiste.scrollWidth > leiste.clientWidth + 100, 'Leiste läuft über: ' + leiste.scrollWidth + '/' + leiste.clientWidth);
+  leiste.scrollLeft = 150; await sleep(30);
+  klick(nr('25')); await sleep(40);
+  ok(Math.abs($('.nummernleiste').scrollLeft - 150) < 5, 'nach Antippen ' + $('.nummernleiste').scrollLeft);
+  tipp(feldEl(), 0.5, 0.5); await sleep(20); tipp(torEl(), ...torRel({ x: 0.5, y: 0.5 })); await sleep(100);
+  ok(Math.abs($('.nummernleiste').scrollLeft - 150) < 5, 'nach Wurf ' + $('.nummernleiste').scrollLeft);
+});
+
+test('Gegner: Tipp neben einen Wurfpunkt in der Feldansicht zeigt trotzdem Details', async () => {
+  const { g } = await gegnerStart();
+  SZ.UI.gehe('#/gegner/' + g.id); await sleep(120);
+  klick(werferZeile(7).querySelector('.werfer-kopf')); await sleep(100);
+  klick(knopf('Feld', $('.ansicht-umschalter'))); await sleep(100);
+  const svg = $('.werferkarte svg.feld'); const w = svg.querySelector('.wurf'); ok(w, 'Wurfpunkt');
+  const r = w.getBoundingClientRect();
+  svg.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2 + 10, clientY: r.top + r.height / 2 + 8 }));
+  await sleep(50);
+  ok($('.toast') && /11\.2026/.test($('.toast').textContent), 'Toast: ' + ($('.toast') && $('.toast').textContent));
+});

@@ -135,7 +135,7 @@ test('UI: Seitenwechsel blendet den Inhalt ein, neu() nicht', async () => {
   await appStart('#/gegner');
   SZ.UI.gehe('#/mehr'); await sleep(80);
   ok($('.inhalt').classList.contains('wechsel'), 'Klasse wechsel');
-  ok(getComputedStyle($('.inhalt')).animationName !== 'none', 'Animation: ' + getComputedStyle($('.inhalt')).animationName);
+  eq(getComputedStyle($('.inhalt')).animationName, 'seite-ein', 'eigene Animation (nicht die der Dialoge)');
   SZ.UI.neu(); await sleep(80);
   ok(!$('.inhalt').classList.contains('wechsel'), 'neu() ohne Einblenden');
 });

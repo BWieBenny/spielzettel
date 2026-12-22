@@ -113,8 +113,14 @@ SZ.Gegner = (() => {
   function werferkarte(m, sp, w, spiele, { ansicht = 'tor', onAnsicht = null } = {}) {
     const b = w.bild;
     const k = el('div', { class: 'werferkarte' });
+    // Tipp auf einen Punkt; daneben getippt gilt der nächste Punkt im Umkreis von 18 px (Wurfpositionen im Feld sind klein)
     const punktInfo = e => {
-      const p = e.target.closest('.punkt, .wurf'); if (!p) return;
+      let p = e.target.closest('.punkt, .wurf');
+      if (!p) {
+        let best = 18 * 18;
+        for (const k of e.currentTarget.querySelectorAll('.punkt, .wurf')) { const r = k.getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY, d = dx * dx + dy * dy; if (d < best) { best = d; p = k; } }
+        if (!p) return;
+      }
       const wurf = w.wuerfe.find(x => x.id === p.dataset.id); if (!wurf) return;
       const s = spiele.find(x => x.id === wurf.spielId);
       toast([s ? 'Spiel vom ' + SZ.UI.datum(s.datum) : null, wurf.halbzeit ? wurf.halbzeit + '. HZ' + (wurf.minute != null ? ' ' + wurf.minute + "'" : '') : null, A.feldZone(wurf.pos, wurf.situation), wurf.wurfart ? D.BESCHRIFTUNG[wurf.wurfart] : null, wurf.finte ? 'Finte' : null, wurf.situation ? D.BESCHRIFTUNG[wurf.situation] : null, D.BESCHRIFTUNG[wurf.ergebnis] || 'offen', wurf.notiz || null].filter(Boolean).join(' · '), 3500);

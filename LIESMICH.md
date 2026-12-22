@@ -168,6 +168,7 @@ Ziel: eine `.spielzettel.json`, die Benny unter **Spiele → Datei einlesen** au
 6. **Laufweg** nur, wenn der Anlauf im Video klar sichtbar ist: 3–8 Punkte, letzter = `pos`.
 7. **Prüfung:** Die App meldet beim Einlesen jeden Fehler mit Ort („Spiel 1, Wurf 3: ziel.x muss eine Zahl sein“). Nur erlaubte Werte verwenden (Listen oben), Zahlen als Zahlen, nicht als Text.
 8. **Datenschutz:** Nur Rückennummern und Namen, die im Video oder Spielbericht öffentlich sind; in Beispielen und Tests ausschließlich fiktive Namen.
+9. **Ablage:** fertige Dateien echter Spiele nach `daten\<Datum> <Gegner>.spielzettel.json` (git-ignoriert, bleibt lokal; nie ins öffentliche Repo). Benny liest sie auf dem Handy unter **Spiele → Datei einlesen** ein.
 
 ## Bauen und testen (ohne Node/Python)
 

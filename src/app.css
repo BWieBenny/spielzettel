@@ -22,6 +22,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 body{min-height:100vh;overscroll-behavior-y:none}
+.start-hinweis{max-width:520px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 20px 24px;color:var(--fg)}
+.start-hinweis a{color:inherit;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 h1,h2,h3{margin:0;font-weight:700}

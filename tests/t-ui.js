@@ -159,3 +159,10 @@ test('UI: Druckseite bleibt im dunklen Theme hell', async () => {
     eq(getComputedStyle(document.body).backgroundColor, 'rgb(13, 39, 71)', 'Seite selbst dunkel');
   } finally { probe.remove(); SZ.UI.theme('system'); }
 });
+
+test('Start: statischer Starthinweis im App-Container verschwindet, sobald die App zeichnet', async () => {
+  document.getElementById('app').innerHTML = '<div class="start-hinweis"><p>Spielzettel wird geladen …</p></div>';
+  await appStart('#/gegner');
+  ok(!$('#app .start-hinweis'), 'Starthinweis steht noch');
+  ok($('.kopf'), 'App ist gezeichnet');
+});
